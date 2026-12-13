@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { VisitViewer } from "@/components/visits/VisitViewer";
+import { ScanTester } from "@/components/visits/ScanTester";
+import { VisitBlock } from "@/components/visits/VisitBlock";
 import { PageShell } from "@/components/ui/PageShell";
 import { visits } from "@/content/visits";
 
@@ -32,7 +33,7 @@ export default function VisitsPage() {
               </div>
               <p className="max-w-md leading-relaxed text-bone/60">{visit.description}</p>
             </div>
-            <VisitViewer visit={visit} />
+            <VisitBlock visit={visit} />
             {visit.placeholder && (
               <p className="mt-4 text-xs uppercase tracking-[0.25em] text-bone/40">
                 Aperçu : panoramas de démonstration, en attendant les photos du lieu.
@@ -40,6 +41,19 @@ export default function VisitsPage() {
             )}
           </section>
         ))}
+
+        <section aria-labelledby="tester-scan">
+          <p className="text-xs uppercase tracking-[0.3em] text-sand">Essai</p>
+          <h2 id="tester-scan" className="display mt-3 text-4xl md:text-5xl">
+            Promenez-vous dans votre scan
+          </h2>
+          <p className="mb-8 mt-4 max-w-2xl leading-relaxed text-bone/60">
+            Filmez une pièce avec une application de scan 3D (Gaussian splatting), exportez le fichier, puis déposez-le
+            ci-dessous pour vous y déplacer librement : ZQSD ou flèches pour marcher, glisser pour regarder, Maj pour
+            accélérer.
+          </p>
+          <ScanTester />
+        </section>
       </div>
     </PageShell>
   );

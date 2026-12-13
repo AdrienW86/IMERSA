@@ -36,6 +36,27 @@ export interface VisitScene {
   hotspots: readonly VisitHotspot[];
 }
 
+/**
+ * Scan 3D photoréaliste du lieu (Gaussian splatting : .spz, .ply, .splat, .ksplat,
+ * .sog), parcouru librement à hauteur d'yeux. Fichier dans `public/scans/`.
+ * Les positions se règlent avec `?tour-debug`, qui affiche la position du visiteur.
+ */
+export interface VisitScan {
+  url: string;
+  /** Nom du fichier, quand l'URL ne porte pas l'extension (fichier choisi par le visiteur). */
+  fileName?: string;
+  /** Point de départ : position des yeux du visiteur (mètres). */
+  start: [number, number, number];
+  /** Cap initial du regard (degrés). */
+  yaw?: number;
+  /** Zone praticable [minX, minZ, maxX, maxZ] (mètres). */
+  bounds?: [number, number, number, number];
+  /** Retourne le scan (la plupart des applications de capture l'exportent à l'envers). */
+  flip?: boolean;
+  scale?: number;
+  offset?: [number, number, number];
+}
+
 export interface Visit {
   id: string;
   name: string;
@@ -47,6 +68,8 @@ export interface Visit {
    */
   placeholder: boolean;
   start: string;
+  /** Scan 3D du lieu : active la visite libre. */
+  scan?: VisitScan;
   scenes: readonly VisitScene[];
 }
 
