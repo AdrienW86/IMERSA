@@ -19,10 +19,10 @@ export const tourStops: readonly TourStop[] = [
     label: "Villa",
     panorama: "villa",
     weight: 1.15,
-    path: [-18, 12, 34],
+    path: [38, 10, -30, -56],
     pitch: -2,
-    room: { radius: 4.5, eye: 1.55, ceiling: 1.35 },
-    exit: { yaw: 34, distance: 2.6, label: "Continuer la visite" },
+    room: { radius: 3.6, eye: 1.5, ceiling: 1.2 },
+    exit: { yaw: -58, distance: 2.8, label: "Continuer la visite" },
     narrative: {
       align: "left",
       lines: [
@@ -37,10 +37,10 @@ export const tourStops: readonly TourStop[] = [
     label: "Salon",
     panorama: "salon",
     weight: 1,
-    path: [0, -26, 18],
+    path: [60, 20, -40, -88],
     pitch: -3,
-    room: { radius: 4, eye: 1.5, ceiling: 1.3 },
-    exit: { yaw: 18, distance: 2.4, label: "Passer dans la pièce suivante" },
+    room: { radius: 3.4, eye: 1.45, ceiling: 1.25 },
+    exit: { yaw: -92, distance: 2.4, label: "Passer dans la pièce suivante" },
     narrative: {
       align: "right",
       lines: [
@@ -55,10 +55,10 @@ export const tourStops: readonly TourStop[] = [
     label: "Loft",
     panorama: "loft",
     weight: 1,
-    path: [0, 30, -12],
+    path: [-60, 0, 70, 150],
     pitch: 2,
-    room: { radius: 6, eye: 1.6, ceiling: 3.2 },
-    exit: { yaw: -12, distance: 3, label: "Continuer la visite" },
+    room: { radius: 4.5, eye: 1.6, ceiling: 2.4 },
+    exit: { yaw: 166, distance: 3.2, label: "Continuer la visite" },
     narrative: {
       align: "left",
       lines: [
@@ -73,10 +73,10 @@ export const tourStops: readonly TourStop[] = [
     label: "Château",
     panorama: "chateau",
     weight: 1.1,
-    path: [0, -32, 10],
+    path: [-40, -5, 40],
     pitch: 6,
     room: { radius: 8, eye: 1.65, ceiling: 5 },
-    exit: { yaw: 10, distance: 3.4, label: "Dernière étape" },
+    exit: { yaw: 45, distance: 3.6, label: "Dernière étape" },
     narrative: {
       align: "center",
       lines: [
@@ -91,7 +91,7 @@ export const tourStops: readonly TourStop[] = [
     label: "À vous",
     panorama: "finale",
     weight: 1.2,
-    path: [0, 40, 70],
+    path: [20, 80, 115],
     pitch: 0,
     room: { radius: 5, eye: 1.55, ceiling: 1.4 },
     narrative: {
