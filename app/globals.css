@@ -180,3 +180,126 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* Visite : surface de rendu et repères. */
+.tour-canvas {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tour-canvas[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.tour-hotspot {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: -1.5rem 0 0 -1.5rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  will-change: transform;
+}
+
+.tour-hotspot[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.tour-hotspot-ring {
+  position: relative;
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgb(243 238 230 / 0.9);
+  background: rgb(243 238 230 / 0.12);
+  backdrop-filter: blur(4px);
+  transform: perspective(240px) rotateX(58deg);
+  box-shadow: 0 0 30px rgb(0 0 0 / 0.25);
+}
+
+.tour-hotspot-ring::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1px solid rgb(243 238 230 / 0.7);
+  animation: tour-pulse 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.tour-hotspot-label {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-bone);
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.6);
+}
+
+.tour-hotspot:hover .tour-hotspot-ring {
+  background: rgb(243 238 230 / 0.25);
+}
+
+@keyframes tour-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.tour-hint-hand {
+  display: block;
+  width: 1.6rem;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+  animation: tour-hint 2.4s ease-in-out infinite;
+}
+
+.tour-hint-hand::before,
+.tour-hint-hand::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid currentColor;
+}
+
+.tour-hint-hand::before {
+  left: 0;
+  border-left: 1px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.tour-hint-hand::after {
+  right: 0;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+@keyframes tour-hint {
+  0%,
+  100% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-hotspot-ring::after,
+  .tour-hint-hand {
+    animation: none;
+  }
+}

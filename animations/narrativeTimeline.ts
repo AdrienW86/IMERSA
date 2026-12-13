@@ -1,35 +1,31 @@
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { narrative } from "@/content/narrative";
-import { scenes } from "@/lib/journey";
+import { stops } from "@/lib/tour/layout";
 
 gsap.registerPlugin(SplitText);
 
 /** Durées exprimées en progression globale du parcours (timeline de durée 1). */
-const IN = 0.016;
-const OUT = 0.012;
+const IN = 0.018;
+const OUT = 0.014;
 const STAGGER = 0.0016;
-
-function toGlobal(sceneId: string, local: number) {
-  const s = scenes.find((sc) => sc.id === sceneId);
-  if (!s) return 0;
-  return s.start + local * (s.end - s.start);
-}
 
 /**
  * Construit la timeline typographique synchronisée sur la progression de la
- * caméra : chaque bloc apparaît mot à mot (masque), puis se dissipe.
- * La timeline est pilotée par `progress()` — donc parfaitement réversible.
+ * visite : chaque texte apparaît mot à mot pendant l'arrêt dans sa pièce, puis
+ * se dissipe avant le déplacement. Pilotée par `progress()`, donc réversible.
  */
 export function buildNarrativeTimeline(root: HTMLElement) {
   const tl = gsap.timeline({ paused: true, defaults: { ease: "none" } });
   const splits: SplitText[] = [];
 
-  for (const block of narrative) {
-    const el = root.querySelector<HTMLElement>(`[data-block="${block.id}"]`);
+  for (const stop of stops) {
+    const el = root.querySelector<HTMLElement>(`[data-block="${stop.id}"]`);
     if (!el) continue;
-    const enter = toGlobal(block.scene, block.enter);
-    const exit = toGlobal(block.scene, block.exit);
+    const first = stop.index === 0;
+    const last = stop.index === stops.length - 1;
+    const dwell = stop.dwellEnd - stop.start;
+    const enter = stop.start + dwell * 0.1;
+    const exit = stop.start + dwell * 0.88;
     const titles = el.querySelectorAll<HTMLElement>("[data-split]");
     const words = [...titles].flatMap((t) => {
       const split = SplitText.create(t, { type: "words", mask: "words", wordsClass: "word" });
@@ -38,7 +34,7 @@ export function buildNarrativeTimeline(root: HTMLElement) {
     });
     const fades = el.querySelectorAll<HTMLElement>("[data-fade]");
 
-    if (block.enter >= 0) {
+    if (!first) {
       tl.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.002 }, enter);
       tl.fromTo(
         words,
@@ -53,15 +49,10 @@ export function buildNarrativeTimeline(root: HTMLElement) {
         enter + IN * 0.4,
       );
     }
-    if (block.exit <= 1) {
-      tl.to(
-        el,
-        { autoAlpha: 0, y: -24, filter: "blur(8px)", duration: OUT, ease: "power1.in" },
-        exit - OUT,
-      );
+    if (!last) {
+      tl.to(el, { autoAlpha: 0, y: -24, filter: "blur(8px)", duration: OUT, ease: "power1.in" }, exit - OUT);
     }
   }
-  // La timeline couvre exactement toute la progression.
   tl.set({}, {}, 1);
   return {
     timeline: tl,

@@ -71,8 +71,8 @@ export default function PlateformePage() {
           <p className="eyebrow">Pour</p>
           <p className="display mt-4 max-w-xl text-3xl leading-tight">{audiences.join(" · ")}</p>
           <p className="mt-6 max-w-xl text-sm leading-relaxed text-bone/55">
-            IMERSA est en cours de développement et ouvre son accès anticipé progressivement. Les environnements de
-            la page d’accueil sont des créations fictives réalisées en 3D temps réel.
+            IMERSA est en cours de développement et ouvre son accès anticipé progressivement. Les lieux visités sur
+            la page d’accueil sont des panoramas photographiques d’illustration (Poly Haven, CC0).
           </p>
         </div>
         <Link href="/demo" className="btn btn-solid self-start md:self-auto">

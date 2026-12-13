@@ -1,18 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { narrative } from "@/content/narrative";
-
-const posters: Record<string, string> = {
-  hero: "/images/journey-villa.webp",
-  loft: "/images/journey-loft.webp",
-  penthouse: "/images/journey-penthouse.webp",
-  chateau: "/images/journey-chateau.webp",
-  reveal: "/images/journey-reveal.webp",
-};
+import { stops } from "@/lib/tour/layout";
 
 /**
  * Parcours alternatif, sans WebGL : mêmes chapitres, mêmes messages,
- * illustrés par des captures du rendu temps réel.
+ * illustrés par une vue de chaque pièce.
  */
 export function StaticJourney({ reason }: { reason?: string | null }) {
   return (
@@ -20,14 +12,14 @@ export function StaticJourney({ reason }: { reason?: string | null }) {
       {reason && (
         <p className="px-6 pt-28 text-center text-xs uppercase tracking-[0.3em] text-bone/50 md:pt-32">
           {reason === "webgl"
-            ? "Votre navigateur ne permet pas d’afficher la visite 3D. Voici le parcours en images."
-            : "La visite 3D n’a pas pu démarrer sur cet appareil. Voici le parcours en images."}
+            ? "Votre navigateur ne permet pas d’afficher la visite immersive. Voici le parcours en images."
+            : "La visite immersive n’a pas pu démarrer sur cet appareil. Voici le parcours en images."}
         </p>
       )}
-      {narrative.map((block, i) => (
-        <section key={block.id} className="relative flex min-h-[90svh] items-end overflow-hidden">
+      {stops.map(({ id, panorama, narrative: block }, i) => (
+        <section key={id} className="relative flex min-h-[90svh] items-end overflow-hidden">
           <Image
-            src={posters[block.id]}
+            src={`/tour/${panorama}-poster.webp`}
             alt=""
             fill
             sizes="100vw"

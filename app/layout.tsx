@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     description: site.description,
     locale: "fr_FR",
     type: "website",
-    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "Intérieur 3D temps réel IMERSA" }],
+    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "Visite immersive IMERSA" }],
   },
 };
 
