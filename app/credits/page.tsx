@@ -4,7 +4,7 @@ import { credits } from "@/content/credits";
 
 export const metadata: Metadata = {
   title: "Crédits",
-  description: "Origine et licences des ressources 3D utilisées sur le site IMERSA.",
+  description: "Origine et licences des panoramas utilisés sur le site IMERSA.",
 };
 
 export default function CreditsPage() {
@@ -13,10 +13,9 @@ export default function CreditsPage() {
       <p className="eyebrow">Crédits</p>
       <h1 className="display mt-6 max-w-[20ch] text-5xl leading-[1] md:text-6xl">Ressources et licences</h1>
       <p className="mt-8 max-w-2xl leading-relaxed text-bone/65">
-        Les architectures, les matériaux (textures procédurales), les shaders et l’identité visuelle sont des
-        créations originales d’IMERSA. Le mobilier ci-dessous provient de la bibliothèque officielle d’exemples glTF
-        du Khronos Group ; les cartes d’environnement proviennent de Poly Haven. Les environnements présentés sont
-        fictifs.
+        La visite de la page d’accueil est composée de photographies panoramiques à 360° de lieux réels, publiées
+        par Poly Haven sous licence CC0 (domaine public). Le moteur de visite, les transitions et l’identité
+        visuelle sont des créations originales d’IMERSA. Les lieux présentés ne sont pas des biens à vendre.
       </p>
       <ul className="mt-16 divide-y divide-bone/10 border-y border-bone/10">
         {credits.map((c) => (

@@ -1,77 +1,57 @@
 import { createStore, useStore } from "zustand";
-import type { QualityTier, SceneId } from "@/types/experience";
 
 export type ExperienceStatus = "detecting" | "loading" | "running" | "fallback";
 
 export interface ExperienceState {
   /** Progression demandée par le scroll (0 → 1). */
   target: number;
-  /** Progression effective, lissée par le contrôleur de caméra. */
+  /** Progression effective, lissée par le moteur de visite. */
   progress: number;
-  /** Index de la séquence affichée. */
-  sceneIndex: number;
-  /** Séquences dont les assets sont chargés et les shaders compilés. */
-  ready: Partial<Record<SceneId, boolean>>;
+  /** Index de l'étape affichée. */
+  stopIndex: number;
   status: ExperienceStatus;
-  quality: QualityTier;
+  /** Avancement du chargement initial (0 → 1). */
+  loadProgress: number;
   reducedMotion: boolean;
-  /** Affiche les statistiques de rendu (?stats). */
-  debug: boolean;
-  /** Qualité imposée : l'adaptation automatique est désactivée. */
-  qualityLocked: boolean;
-  /** Appareil tactile à petit écran : cadrages et rythme adaptés. */
+  /** Appareil tactile à petit écran. */
   mobile: boolean;
-  /** Le canvas est visible à l'écran (sinon le rendu est suspendu). */
+  /** La visite est visible à l'écran (sinon le rendu est suspendu). */
   inView: boolean;
-  /** Incrémenté pour demander un raccord instantané (saut de chapitre). */
-  cut: number;
-  /** Saut masqué par un voile : sortie, attente du chargement, entrée. */
-  jump: { to: number; phase: "out" | "hold" | "in"; source: "nav" | "motion" } | null;
-  /** La caméra attend le chargement de la séquence suivante. */
+  /** Saut masqué par un fondu : sortie, chargement, entrée. */
+  jump: { to: number; phase: "out" | "in" } | null;
+  /** Le déplacement attend le chargement de la pièce suivante. */
   waiting: boolean;
+  /** Le visiteur a déjà regardé autour de lui (masque l'indication). */
+  looked: boolean;
+  /** Affiche le cap et l'inclinaison du regard (?tour-debug). */
+  debug: boolean;
   fallbackReason: string | null;
 }
 
 export const experienceStore = createStore<ExperienceState>(() => ({
   target: 0,
   progress: 0,
-  sceneIndex: 0,
-  ready: {},
+  stopIndex: 0,
   status: "detecting",
-  quality: "high",
+  loadProgress: 0,
   reducedMotion: false,
   mobile: false,
-  debug: false,
-  qualityLocked: false,
   inView: true,
-  cut: 0,
   jump: null,
   waiting: false,
+  looked: false,
+  debug: false,
   fallbackReason: null,
 }));
 
-/** Demande un raccord masqué vers une progression donnée. */
-export function requestJump(to: number, source: "nav" | "motion" = "nav") {
-  const { jump } = experienceStore.getState();
-  if (jump) return;
-  experienceStore.setState({ jump: { to: Math.min(Math.max(to, 0), 1), phase: "out", source } });
+/** Demande un raccord masqué (fondu) vers une progression donnée. */
+export function requestJump(to: number) {
+  if (experienceStore.getState().jump) return;
+  experienceStore.setState({ jump: { to: Math.min(Math.max(to, 0), 1), phase: "out" } });
 }
 
 export function useExperience<T>(selector: (state: ExperienceState) => T): T {
   return useStore(experienceStore, selector);
-}
-
-export function markSceneReady(id: SceneId) {
-  experienceStore.setState((s) => (s.ready[id] ? s : { ready: { ...s.ready, [id]: true } }));
-}
-
-export function markSceneReleased(id: SceneId) {
-  experienceStore.setState((s) => {
-    if (!s.ready[id]) return s;
-    const ready = { ...s.ready };
-    delete ready[id];
-    return { ready };
-  });
 }
 
 export function enterFallback(reason: string) {

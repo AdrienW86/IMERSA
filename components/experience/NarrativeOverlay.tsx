@@ -5,27 +5,28 @@ import { gsap } from "gsap";
 import Link from "next/link";
 import { useRef } from "react";
 import { buildNarrativeTimeline } from "@/animations/narrativeTimeline";
-import { narrative } from "@/content/narrative";
 import { experienceStore, useExperience } from "@/lib/experience-store";
-import type { NarrativeBlock } from "@/types/experience";
+import { stops } from "@/lib/tour/layout";
+import type { ResolvedStop, TourNarrative } from "@/types/tour";
 
 gsap.registerPlugin(useGSAP);
 
-const alignClass: Record<NarrativeBlock["align"], string> = {
+const alignClass: Record<TourNarrative["align"], string> = {
   left: "items-start text-left md:pl-[7vw] md:pr-[40vw]",
   right: "items-end text-right md:pr-[9vw] md:pl-[42vw]",
   center: "items-center text-center md:px-[18vw]",
 };
 
-function Block({ block }: { block: NarrativeBlock }) {
-  const hero = block.id === "hero";
+function Block({ stop }: { stop: ResolvedStop }) {
+  const block = stop.narrative;
+  const hero = stop.index === 0;
   return (
     <div
-      data-block={block.id}
+      data-block={stop.id}
       className={`narrative-block absolute inset-x-0 flex flex-col gap-5 px-6 ${alignClass[block.align]} ${
         hero ? "bottom-[16svh] md:bottom-[18svh]" : "bottom-[14svh] md:bottom-[16svh]"
       }`}
-      style={{ visibility: block.enter < 0 ? "visible" : "hidden" }}
+      style={{ visibility: hero ? "visible" : "hidden" }}
     >
       {block.lines.map((line) => {
         switch (line.kind) {
@@ -75,7 +76,7 @@ function Block({ block }: { block: NarrativeBlock }) {
 
 /**
  * Textes narratifs superposés à la scène. Leur apparition est pilotée par la
- * progression effective de la caméra : texte et image restent synchronisés.
+ * progression effective de la visite : texte et image restent synchronisés.
  */
 export function NarrativeOverlay() {
   const root = useRef<HTMLDivElement>(null);
@@ -88,8 +89,8 @@ export function NarrativeOverlay() {
       const { timeline, revert } = buildNarrativeTimeline(root.current);
       timeline.progress(experienceStore.getState().progress);
 
-      // Ouverture : la signature se révèle une fois la villa prête.
-      const hero = root.current.querySelector<HTMLElement>('[data-block="hero"]');
+      // Ouverture : la signature se révèle une fois la première pièce prête.
+      const hero = root.current.querySelector<HTMLElement>(`[data-block="${stops[0].id}"]`);
       if (hero && status === "running" && !introPlayed.current) {
         introPlayed.current = true;
         if (!experienceStore.getState().reducedMotion) {
@@ -123,8 +124,8 @@ export function NarrativeOverlay() {
 
   return (
     <div ref={root} className="pointer-events-none absolute inset-0 z-20 text-bone [&_a]:pointer-events-auto">
-      {narrative.map((block) => (
-        <Block key={block.id} block={block} />
+      {stops.map((stop) => (
+        <Block key={stop.id} stop={stop} />
       ))}
     </div>
   );

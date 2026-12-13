@@ -20,3 +20,9 @@ export function scrollToProgress(progress: number) {
   const top = scrollTopFor(progress);
   if (top !== null) window.scrollTo({ top, behavior: "instant" });
 }
+
+/** Défilement animé : le visiteur voit le déplacement vers la pièce suivante. */
+export function scrollToProgressSmooth(progress: number) {
+  const top = scrollTopFor(progress);
+  if (top !== null) window.scrollTo({ top, behavior: "smooth" });
+}

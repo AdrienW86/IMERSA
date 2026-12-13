@@ -1,0 +1,62 @@
+[
+  {
+    "id": "villa",
+    "slug": "lebombo",
+    "title": "Lebombo",
+    "author": "Poly Haven",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/lebombo",
+    "poster": {
+      "yaw": 12,
+      "pitch": 0
+    }
+  },
+  {
+    "id": "salon",
+    "slug": "fireplace",
+    "title": "Fireplace",
+    "author": "Poly Haven",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/fireplace",
+    "poster": {
+      "yaw": -26,
+      "pitch": 0
+    }
+  },
+  {
+    "id": "loft",
+    "slug": "photo_studio_loft_hall",
+    "title": "Photo Studio Loft Hall",
+    "author": "Poly Haven",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/photo_studio_loft_hall",
+    "poster": {
+      "yaw": 30,
+      "pitch": 0
+    }
+  },
+  {
+    "id": "chateau",
+    "slug": "entrance_hall",
+    "title": "Entrance Hall",
+    "author": "Poly Haven",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/entrance_hall",
+    "poster": {
+      "yaw": -32,
+      "pitch": 0
+    }
+  },
+  {
+    "id": "finale",
+    "slug": "hotel_room",
+    "title": "Hotel Room",
+    "author": "Poly Haven",
+    "license": "CC0 1.0",
+    "url": "https://polyhaven.com/a/hotel_room",
+    "poster": {
+      "yaw": 40,
+      "pitch": 0
+    }
+  }
+]

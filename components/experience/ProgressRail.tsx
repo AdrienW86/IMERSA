@@ -1,22 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { chapterLabels } from "@/content/narrative";
 import { experienceStore, requestJump, useExperience } from "@/lib/experience-store";
-import { scenes, stops } from "@/lib/journey";
-
-/** Premier point d'arrêt d'une séquence : destination des raccourcis. */
-function entryOf(index: number) {
-  const s = scenes[index];
-  return stops.find((p) => p >= s.start && p < s.end) ?? s.start + 0.01;
-}
+import { entryOf, stops } from "@/lib/tour/layout";
 
 /**
- * Indicateur de progression : une graduation par environnement.
+ * Indicateur de progression : une graduation par pièce.
  * Chaque graduation est un bouton accessible au clavier.
  */
 export function ProgressRail() {
-  const active = useExperience((s) => s.sceneIndex);
+  const active = useExperience((s) => s.stopIndex);
   const fill = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,25 +24,25 @@ export function ProgressRail() {
 
   return (
     <nav
-      aria-label="Séquences de l’expérience"
+      aria-label="Pièces de la visite"
       className="pointer-events-auto absolute right-4 top-1/2 z-40 hidden -translate-y-1/2 md:right-8 md:block"
     >
       <div className="relative flex flex-col gap-7 pl-5">
         <div className="absolute bottom-1 left-0 top-1 w-px bg-bone/20">
           <div ref={fill} className="h-full w-px origin-top bg-bone/80" style={{ transform: "scaleY(0)" }} />
         </div>
-        {scenes.map((s) => (
+        {stops.map((s) => (
           <button
             key={s.id}
             type="button"
             onClick={() => requestJump(entryOf(s.index))}
             aria-current={active === s.index ? "step" : undefined}
-            aria-label={`Aller à la séquence ${chapterLabels[s.id]}`}
+            aria-label={`Aller à l’étape ${s.label}`}
             className="group flex items-center gap-3 text-left text-[0.62rem] font-medium uppercase tracking-[0.32em] text-bone/55 transition-colors hover:text-bone aria-[current=step]:text-bone"
           >
             <span className="tabular-nums">{String(s.index + 1).padStart(2, "0")}</span>
             <span className="max-w-0 overflow-hidden whitespace-nowrap opacity-0 transition-all duration-500 group-hover:max-w-40 group-hover:opacity-100 group-focus-visible:max-w-40 group-focus-visible:opacity-100 group-aria-[current=step]:max-w-40 group-aria-[current=step]:opacity-100">
-              {chapterLabels[s.id]}
+              {s.label}
             </span>
           </button>
         ))}
@@ -78,7 +71,9 @@ export function ProgressBar() {
 }
 
 export function SkipIntro() {
-  const finale = entryOf(scenes.length - 1);
+  const finale = entryOf(stops.length - 1);
+  const atEnd = useExperience((s) => s.stopIndex === stops.length - 1);
+  if (atEnd) return null;
   return (
     <button
       type="button"
@@ -122,7 +117,7 @@ export function LoadingNotice() {
         waiting ? "opacity-100" : "opacity-0"
       }`}
     >
-      {waiting ? "Chargement de l’environnement suivant…" : ""}
+      {waiting ? "Chargement de la pièce suivante…" : ""}
     </div>
   );
 }

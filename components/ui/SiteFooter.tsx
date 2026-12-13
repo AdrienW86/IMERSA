@@ -23,7 +23,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <p className="mx-auto mt-12 max-w-6xl text-xs text-bone/35">
-        © {new Date().getFullYear()} IMERSA. Les environnements présentés sont des créations fictives en 3D temps réel.
+        © {new Date().getFullYear()} IMERSA. Les lieux présentés sont des panoramas photographiques d’illustration.
       </p>
     </footer>
   );
