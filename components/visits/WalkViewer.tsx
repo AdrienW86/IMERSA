@@ -39,7 +39,16 @@ const TURN_KEYS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, KeyQ: 
  * Clavier (ZQSD / WASD / flèches), souris ou doigt pour regarder, boutons tactiles
  * pour avancer et reculer.
  */
-export default function WalkViewer({ scan, name }: { scan: VisitScan; name: string }) {
+export default function WalkViewer({
+  scan,
+  name,
+  className = "relative h-[72svh] min-h-[420px] w-full select-none overflow-hidden rounded-[6px] bg-graphite",
+}: {
+  scan: VisitScan;
+  name: string;
+  /** Cadre du lecteur (par défaut : bloc arrondi dans la page). */
+  className?: string;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const holdMove = useRef(0);
   const debugBox = useRef<HTMLPreElement>(null);
@@ -230,7 +239,7 @@ export default function WalkViewer({ scan, name }: { scan: VisitScan; name: stri
   };
 
   return (
-    <div ref={root} className="relative h-[72svh] min-h-[420px] w-full select-none overflow-hidden rounded-[6px] bg-graphite">
+    <div ref={root} className={className}>
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[7] flex items-start justify-between bg-gradient-to-b from-black/45 to-transparent p-5">
         <div>
           <p className="text-[0.62rem] uppercase tracking-[0.35em] text-bone/60">{name}</p>
