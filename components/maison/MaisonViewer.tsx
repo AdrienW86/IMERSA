@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Joystick } from "./Joystick";
 import { maisons } from "@/content/maison";
 import { MoteurMaison } from "@/lib/maison/engine";
 import type { Maison, PointDeVue } from "@/lib/maison/types";
@@ -67,7 +68,6 @@ export default function MaisonViewer() {
     };
   }, [maison]);
 
-  const avance = (v: number) => () => moteur.current?.setAvance(v);
 
   if (maison === null) {
     return (
@@ -95,10 +95,15 @@ export default function MaisonViewer() {
             <p className="font-medium">{maison.nom}</p>
             {!pret && <p className="mt-1 opacity-70">Chargement…</p>}
             {!verrou && (
-              <p className="mt-1 opacity-80">
-                Cliquez pour regarder à la souris. Z Q S D ou flèches pour marcher, Maj pour accélérer,
-                Échap pour libérer la souris. Sur mobile : glissez pour regarder, maintenez « Avancer ».
-              </p>
+              <>
+                <p className="mt-1 opacity-80 [@media(pointer:coarse)]:hidden">
+                  Cliquez pour regarder à la souris. Z Q S D ou flèches pour marcher, Maj pour accélérer,
+                  Échap pour libérer la souris.
+                </p>
+                <p className="mt-1 hidden opacity-80 [@media(pointer:coarse)]:block">
+                  Joystick pour marcher, glissez ailleurs pour regarder.
+                </p>
+              </>
             )}
           </div>
           <Link
@@ -107,24 +112,7 @@ export default function MaisonViewer() {
           >
             Quitter
           </Link>
-          <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-3 md:hidden">
-            {[
-              ["Reculer", -1],
-              ["Avancer", 1],
-            ].map(([label, v]) => (
-              <button
-                key={label}
-                type="button"
-                className="select-none rounded-full bg-black/55 px-6 py-3 text-sm"
-                onPointerDown={avance(v as number)}
-                onPointerUp={avance(0)}
-                onPointerLeave={avance(0)}
-                onPointerCancel={avance(0)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <Joystick onChange={(av, lat) => moteur.current?.setJoystick(av, lat)} />
         </>
       )}
     </div>
