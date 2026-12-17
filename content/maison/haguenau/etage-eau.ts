@@ -21,7 +21,7 @@ function vasque(id: string, x: number) {
     boite([0.8, 0.06, 0.5], "blanc-ceramique", [0, 0.85, -0.01]),
     boite([0.5, 0.012, 0.3], "blanc", [0, 0.884, -0.03]),
     { forme: "cylindre", rayon: 0.012, hauteur: 0.18, materiau: "chrome", decalage: [0, 0.97, 0.14] },
-    boite([0.84, 0.58, 0.14], "sdb-miroir", [0, 1.46, 0.17]),
+    boite([0.84, 0.88, 0.14], "sdb-miroir", [0, 1.74, 0.17]),
   ]);
 }
 
@@ -99,11 +99,11 @@ const sdb: Piece = {
   ],
   lumieres: [{ type: "plafonnier", position: [6.6, 2.4, 1.9], intensite: 0.45, portee: 5 }],
   vues: [
-    { id: "sdb-baignoire", photo: ph("sdb-baignoire"), position: [6.5, 4.1, 2.4], cible: [5.4, 3.75, 0.7], fov: 66 },
-    { id: "sdb-baignoire-2", photo: ph("sdb-baignoire-2"), position: [4.75, 3.9, 2.2], cible: [5.5, 3.49, 0.43], fov: 76 },
-    { id: "sdb-baignoire-wc", photo: ph("sdb-baignoire-wc"), position: [4.75, 4.5, 2.55], cible: [6.47, 4.09, 1.75], fov: 42 },
-    { id: "sdb-vasques", photo: ph("sdb-vasques"), position: [8.2, 4.3, 1.0], cible: [6.64, 3.6, 2.99], fov: 62 },
-    { id: "sdb-douche-vasques", photo: ph("sdb-douche-vasques"), position: [6.2, 4.3, 1.45], cible: [8.0, 3.3, 2.6], fov: 70 },
+    { id: "sdb-baignoire", photo: ph("sdb-baignoire"), position: [5.8, 4.3, 2.65], cible: [5.75, 3.55, 0.5], fov: 58 },
+    { id: "sdb-baignoire-2", photo: ph("sdb-baignoire-2"), position: [4.95, 4.15, 2.6], cible: [6.6, 3.45, 0.6], fov: 70 },
+    { id: "sdb-baignoire-wc", photo: ph("sdb-baignoire-wc"), position: [5.6, 4.35, 1.95], cible: [8.66, 3.3, 0.9], fov: 64 },
+    { id: "sdb-vasques", photo: ph("sdb-vasques"), position: [8.3, 4.35, 0.75], cible: [6.9, 3.55, 2.74], fov: 60 },
+    { id: "sdb-douche-vasques", photo: ph("sdb-douche-vasques"), position: [5.1, 4.35, 1.25], cible: [8.3, 3.4, 2.3], fov: 60 },
   ],
 };
 

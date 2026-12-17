@@ -54,10 +54,10 @@ const sejour: Piece = {
       boite([0.95, 0.56, 0.2], "simili-noir", [0, 0.28, -0.95]),
       boite([0.73, 0.68, 0.22], "simili-noir", [0.115, 0.34, 0.94]),
       // Coussins contre le dossier, du sud au nord : noir, gris clair, mauve, noir.
-      boite([0.15, 0.44, 0.46], "simili-noir", [-0.18, 0.64, 0.55]),
-      boite([0.16, 0.5, 0.52], "coussin-mauve-clair", [-0.18, 0.66, 0.08]),
-      boite([0.16, 0.5, 0.52], "coussin-mauve", [-0.18, 0.66, -0.4]),
-      boite([0.15, 0.42, 0.44], "simili-noir", [-0.18, 0.64, -0.78]),
+      boite([0.15, 0.36, 0.46], "simili-noir", [-0.2, 0.56, 0.55]),
+      boite([0.16, 0.4, 0.48], "coussin-mauve-clair", [-0.2, 0.58, 0.08]),
+      boite([0.16, 0.4, 0.48], "coussin-mauve", [-0.2, 0.58, -0.4]),
+      boite([0.15, 0.36, 0.44], "simili-noir", [-0.2, 0.56, -0.78]),
     ]),
     meuble("meridienne", "Canapé d'angle (grand côté et méridienne)", [5.725, 2.975], [
       boite([1.55, 0.26, 0.95], "simili-noir", [0, 0.13, 0]),
@@ -125,9 +125,9 @@ const sejour: Piece = {
     chaise("chaise-4", 2.37, 2.55, 180),
     // Suspension deux globes en verre au-dessus de la table.
     meuble("suspension", "Suspension deux globes", [1.85, 2.2], [
-      boite([0.06, 0.04, 0.5], "noir-mat", [0, 2.47, 0]),
-      { forme: "sphere", rayon: 0.07, materiau: "ampoule", decalage: [0, 2.33, -0.18] },
-      { forme: "sphere", rayon: 0.07, materiau: "ampoule", decalage: [0, 2.33, 0.18] },
+      boite([0.5, 0.04, 0.06], "noir-mat", [0, 2.47, 0]),
+      { forme: "sphere", rayon: 0.07, materiau: "ampoule", decalage: [-0.18, 2.33, 0] },
+      { forme: "sphere", rayon: 0.07, materiau: "ampoule", decalage: [0.18, 2.33, 0] },
     ], { bloquant: false }),
 
     // Voilages clairs et rideaux gris des baies.
@@ -151,10 +151,10 @@ const sejour: Piece = {
     { id: "salle-a-manger-vers-cuisine", photo: ph("salle-a-manger-vers-cuisine"), position: [4.31, 1.45, 1.35], cible: [2.38, 0.85, 3.57], fov: 55 },
     { id: "canape-meridienne", photo: ph("canape-meridienne"), position: [5.9, 1.45, 0.8], cible: [3.23, 0.5, 2.16], fov: 55 },
     { id: "sejour-vers-salle-a-manger", photo: ph("sejour-vers-salle-a-manger"), position: [6.6, 1.45, 0.75], cible: [3.95, 0.6, 2.16], fov: 55 },
-    { id: "salle-a-manger-baie", photo: ph("salle-a-manger-baie"), position: [1.7, 1.1, 4.9], cible: [1.42, 0.8, 1.9], fov: 52 },
-    { id: "salon-tv", photo: ph("salon-tv"), position: [3.03, 1.45, 1.52], cible: [5.68, 0.48, 2.55], fov: 65 },
-    { id: "salle-a-manger-vers-entree", photo: ph("salle-a-manger-vers-entree"), position: [0.75, 1.4, 0.9], cible: [2.68, 0.6, 3.2], fov: 58 },
-    { id: "salle-a-manger-vers-escalier", photo: ph("salle-a-manger-vers-escalier"), position: [0.75, 1.5, 0.9], cible: [2.47, 0.6, 3.36], fov: 58 },
+    { id: "salle-a-manger-baie", photo: ph("salle-a-manger-baie"), position: [1.7, 1.5, 4.9], cible: [1.5, 0.75, 1.9], fov: 52 },
+    { id: "salon-tv", photo: ph("salon-tv"), position: [3.4, 1.6, 0.7], cible: [6.4, 0.6, 2.7], fov: 60 },
+    { id: "salle-a-manger-vers-entree", photo: ph("salle-a-manger-vers-entree"), position: [0.85, 1.45, 1.5], cible: [2.75, 0.75, 3.7], fov: 64 },
+    { id: "salle-a-manger-vers-escalier", photo: ph("salle-a-manger-vers-escalier"), position: [0.8, 1.5, 1.55], cible: [2.6, 0.75, 3.85], fov: 64 },
   ],
 };
 

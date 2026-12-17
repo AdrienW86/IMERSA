@@ -37,8 +37,9 @@ const entree: Piece = {
       boite([0.44, 0.96, 0.01], "noir-mat", [0, 0.49, 0.242]),
       boite([0.3, 0.32, 0.01], "verre-noir", [0, 0.6, 0.25]),
       // Conduit vertical puis coudé vers la poutre.
-      { forme: "cylindre", rayon: 0.05, hauteur: 1.15, materiau: "noir-mat", decalage: [0, 1.55, -0.1] },
-      { forme: "cylindre", rayon: 0.05, hauteur: 0.5, materiau: "noir-mat", decalage: [0.17, 2.27, -0.1], rotation: [0, 0, 45] },
+      { forme: "cylindre", rayon: 0.05, hauteur: 1.1, materiau: "noir-mat", decalage: [0, 1.53, -0.1] },
+      { forme: "cylindre", rayon: 0.05, hauteur: 0.5, materiau: "noir-mat", decalage: [-0.17, 2.25, -0.1], rotation: [0, 0, 45] },
+      { forme: "cylindre", rayon: 0.05, hauteur: 0.1, materiau: "noir-mat", decalage: [-0.35, 2.47, -0.1] },
     ], { rotation: 90 }),
     // Porte d'entrée blanche (fermée) dans le pan coupé.
     meuble("porte-entree", "Porte d'entrée", [3.48, 8.06], [
@@ -85,7 +86,7 @@ const wc: Piece = {
     ], { bloquant: false }),
   ],
   lumieres: [{ type: "lampe", position: [4.75, 2.0, 5.2], intensite: 0.35, portee: 3 }],
-  vues: [{ id: "wc-rdc", photo: ph("wc-rdc"), position: [5.08, 1.35, 4.75], cible: [4.98, 0.95, 6.44], fov: 68 }],
+  vues: [{ id: "wc-rdc", photo: ph("wc-rdc"), position: [5.0, 1.3, 4.45], cible: [4.98, 0.95, 6.44], fov: 75 }],
 };
 
 const cageEscalier: Piece = {

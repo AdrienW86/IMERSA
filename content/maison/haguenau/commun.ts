@@ -173,9 +173,11 @@ export const mursRdc: Mur[] = [
   // WC sous l'escalier : cloisons de 7 coupées sous la paillasse.
   mur([4.555, 4.96], [5.49, 4.96], CL, ["blanc", "blanc"], { ouvertures: [porte(0.1, 0.73, 2.0)], hauteur: 2.3 }),
   // Muret côté entrée : son arase suit la volée (garde-corps au-dessus).
-  mur([4.555, 4.96], [4.555, 5.5], CL, ["blanc", "blanc"], { hauteur: 2.3 }),
-  mur([4.555, 5.5], [4.555, 6.0], CL, ["blanc", "blanc"], { hauteur: 1.95 }),
-  mur([4.555, 6.0], [4.555, 6.51], CL, ["blanc", "blanc"], { hauteur: 1.6 }),
+  ...[4.96, 5.22, 5.48, 5.74, 5.99, 6.25].map((z0, i, t) =>
+    mur([4.555, z0], [4.555, t[i + 1] ?? 6.51], CL, ["blanc", "blanc"], { hauteur: [2.35, 2.17, 1.99, 1.82, 1.64, 1.47][i] }),
+  ),
+  // Bas de la volée fermé côté entrée.
+  mur([4.59, 6.51], [4.59, 7.25], CL, ["blanc", "blanc"], { hauteur: 1.1, estime: true }),
   mur([4.59, 6.475], [5.49, 6.475], CL, ["blanc", "blanc"], { hauteur: 1.38 }),
 ];
 
