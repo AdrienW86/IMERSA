@@ -179,7 +179,7 @@ export function translater(pieces: Piece[], dx: number, dz: number): Piece[] {
  *   placard sur le fond de la niche (z 11,95).
  * - Salle d'eau à l'ouest du hall (x 1,42 → 2,72, z 8,45 → 11,55).
  * - Petit dégagement (x 2,72 → 4,77, z 11,55 → 12,85), cellier à l'ouest,
- *   WC à l'est (x 4,77 → 5,87, z 11,95 → 13,55), chambre bleue au sud
+ *   WC à l'est (x 4,77 → 6,1, z 11,95 → 13,55), chambre bleue au sud
  *   (x 2,72 → 5,87, z 12,85 → 17,75), fenêtre sur la façade sud.
  */
 export const murs: Mur[] = [
@@ -251,7 +251,7 @@ export const murs: Mur[] = [
   ),
   mur([2.72, 11.55], [3.87, 11.55], INT, ["blanc", "blanc"], [porte(0.07)]),
   mur([3.87, 11.55], [3.87, 11.95], INT, ["blanc", "blanc"]),
-  mur([3.87, 11.95], [5.87, 11.95], INT, ["blanc", "blanc"]),
+  mur([3.87, 11.95], [6.1, 11.95], INT, ["blanc", "blanc"]),
   // Salle d'eau
   mur([1.42, 11.55], [1.42, 8.45], EXT, ["exterieur", "faience-beige"]),
   // Dégagement, cellier, WC
@@ -275,7 +275,7 @@ export const murs: Mur[] = [
     ["blanc", "blanc"],
     [porte(0.15, 0.63)],
   ),
-  mur([5.87, 11.95], [5.87, 13.55], EXT, ["exterieur", "blanc"]),
+  mur([6.1, 11.95], [6.1, 13.55], INT, ["exterieur", "blanc"]),
   // Chambre bleue (WC en encoche dans son angle nord-est)
   mur(
     [2.72, 12.85],
@@ -285,7 +285,7 @@ export const murs: Mur[] = [
     [porte(0.1)],
   ),
   mur([4.77, 12.85], [4.77, 13.55], INT, ["blanc", "blanc"]),
-  mur([4.77, 13.55], [5.87, 13.55], INT, ["blanc", "blanc"]),
+  mur([4.77, 13.55], [6.1, 13.55], INT, ["blanc", "blanc"]),
   mur([2.72, 17.75], [2.72, 12.85], EXT, ["exterieur", "blanc"]),
   mur([5.87, 13.55], [5.87, 17.75], EXT, ["exterieur", "blanc"]),
   mur(
@@ -296,9 +296,9 @@ export const murs: Mur[] = [
     [
       {
         type: "fenetre",
-        depuisA: 0.1,
-        largeur: 1.5,
-        hauteur: 1.42,
+        depuisA: 0.17,
+        largeur: 1.58,
+        hauteur: 1.47,
         allege: 0.95,
         vantaux: 2,
       },

@@ -26,9 +26,7 @@ export const appartement: Maison = {
     // Recalée sur l'ancien plan : le hall a été décalé d'un bloc au sud du séjour.
     ...translater(circulations.pieces, -0.43, 2.95),
     ...nuit.pieces,
-    // Provisoire en attendant le tour 2 de la section eau.
-    ...translater(eau.pieces.filter((p) => p.id === "salle-eau"), -2.18, 2.65),
-    ...translater(eau.pieces.filter((p) => p.id === "wc"), -0.13, 6.15),
+    ...eau.pieces,
   ],
   sections: [
     { id: "jour", nom: "Séjour et cuisine", pieces: ["sejour"] },
@@ -41,5 +39,5 @@ export const appartement: Maison = {
     { id: "eau", nom: "Salle d’eau et WC", pieces: ["salle-eau", "wc"] },
   ],
   depart: { position: [3.0, 4.2], cap: 0 },
-  soleil: { azimut: 330, elevation: 48, intensite: 4 },
+  soleil: { azimut: 30, elevation: 40, intensite: 4 },
 };
