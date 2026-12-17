@@ -97,7 +97,7 @@ export function radiateur(
 /** Matériaux partagés. Une section peut ajouter les siens dans son fichier. */
 export const materiaux: Record<string, Materiau> = {
   carrelage: {
-    couleur: "#d4d7da",
+    couleur: "#bdbab3",
     rugosite: 0.35,
     texture: {
       url: "/maison/appartement/textures/carrelage.jpg",
@@ -116,7 +116,7 @@ export const materiaux: Record<string, Materiau> = {
   gris: { couleur: "#6e6c68", rugosite: 0.9 },
   plafond: { couleur: "#f1f0ec", rugosite: 0.95 },
   bleu: { couleur: "#1f7aa6", rugosite: 0.85 },
-  brun: { couleur: "#4b2c1b", rugosite: 0.85 },
+  brun: { couleur: "#2a1208", rugosite: 0.85 },
   rose: { couleur: "#d4b7a3", rugosite: 0.9 },
   faience: { couleur: "#eef0f0", rugosite: 0.25 },
   exterieur: { couleur: "#c9c4ba", rugosite: 0.95 },
@@ -201,7 +201,7 @@ export const murs: Mur[] = [
     ],
   ),
   mur([0, 5.1], [0, 0], EXT, ["exterieur", "jour-blanc"]),
-  mur([0, 5.1], [-0.825, 5.1], INT, ["gris-sejour", "exterieur"]),
+  mur([0, 5.1], [-0.825, 5.1], INT, ["jour-blanc", "exterieur"]),
   mur([-0.825, 5.1], [-0.825, 8.45], EXT, ["jour-blanc", "exterieur"]),
   mur([-0.825, 8.45], [1.42, 8.45], INT, ["jour-blanc", "exterieur"]),
   mur([1.42, 8.45], [2.72, 8.45], INT, ["jour-blanc", "faience-beige"]),

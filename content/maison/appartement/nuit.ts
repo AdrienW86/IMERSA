@@ -46,27 +46,39 @@ const FEN_BLEUE = { x0: C_X1 - 0.17 - 1.58, allege: 0.95 };
 
 /** Matériaux propres à la section (s'ajoutent à ceux de commun.ts). */
 export const materiaux: Record<string, Materiau> = {
-  // Stratifié beige-blanc chaud, lames courtes et étroites (≈ 10 cm).
+  // Stratifié gris-beige, lames courtes et étroites (≈ 10 cm). Teinte
+  // multipliée à la texture : baissée de ≈ 28 % (rendu trop clair au tour 2).
   "nuit-stratifie": {
-    couleur: "#f7ecdc",
+    couleur: "#b2a99c",
     rugosite: 0.45,
     texture: {
       url: "/maison/appartement/textures/parquet.jpg",
       tailleM: [0.4, 0.8],
     },
   },
-  // Bleu pétrole / turquoise du mur sud de la chambre bleue.
-  "nuit-bleu": { couleur: "#1670a8", rugosite: 0.85 },
+  // Bleu canard sombre du mur sud de la chambre bleue.
+  // Même stratifié, un peu plus sombre : la chambre bleue, éclairée de face
+  // par la fenêtre sud, rendait le sol ≈ 12 % trop clair.
+  "nuit-stratifie-bleue": {
+    couleur: "#a0988c",
+    rugosite: 0.45,
+    texture: {
+      url: "/maison/appartement/textures/parquet.jpg",
+      tailleM: [0.4, 0.8],
+    },
+  },
+  "nuit-bleu": { couleur: "#0e4e6a", rugosite: 0.85 },
   "nuit-radiateur-beige": { couleur: "#efe6d2", rugosite: 0.4 },
   "nuit-radiateur-blanc": { couleur: "#f1efe8", rugosite: 0.35 },
   "nuit-tuyau-noir": { couleur: "#1a1816", rugosite: 0.5 },
-  "nuit-tuyau-blanc": { couleur: "#e9e6df", rugosite: 0.5 },
-  "nuit-plinthe": { couleur: "#e8dfd0", rugosite: 0.6 },
-  "nuit-tache-soleil": {
-    couleur: "#fff6e4",
-    rugosite: 0.9,
-    emission: "#8a7a5c",
-  },
+  "nuit-tuyau-blanc": { couleur: "#cdc9c0", rugosite: 0.45 },
+  // Plinthes fines peintes de la couleur du mur.
+  "nuit-plinthe": { couleur: "#e2ded6", rugosite: 0.6 },
+  "nuit-plinthe-rose": { couleur: "#c9ab97", rugosite: 0.6 },
+  "nuit-plinthe-brune": { couleur: "#2e170c", rugosite: 0.6 },
+  // Lanterne en papier (suspension de la chambre bleue).
+  "nuit-papier": { couleur: "#f4f2ec", rugosite: 0.95, emission: "#2a2926" },
+  "nuit-papier-cote": { couleur: "#dcd9d2", rugosite: 0.9 },
 };
 
 /** Boîte non bloquante (peinture, tuyau, plinthe, tache de lumière). */
@@ -131,45 +143,45 @@ function radiateurAilettes(
 }
 
 /**
- * Tache de soleil en parallélogramme au sol : bord proche parallèle au mur
- * de fenêtre (x0 → x1 à z = zA), côtés fuyant vers le sud-ouest (pente
- * dx/dz), jusqu'à z = zB. Découpée en tranches (une boîte ne peut pas être
- * cisaillée).
+ * Lanterne en papier à côtes : sphère et anneaux horizontaux (disques à
+ * peine plus larges que la sphère à chaque hauteur).
  */
-function tacheSoleil(
-  id: string,
-  x0: number,
-  x1: number,
-  zA: number,
-  zB: number,
-  pente: number,
-  tranches = 24,
-): Meuble {
-  const dz = (zB - zA) / tranches;
+function lanterne(x: number, z: number, rayon: number, yc: number): Meuble {
+  const cotes = 7;
   return {
-    id,
-    nom: "Tache de soleil",
-    position: [(x0 + x1) / 2, zA],
+    id: "suspension-lanterne",
+    nom: "Suspension lanterne papier",
+    position: [x, z],
     bloquant: false,
     estime: true,
-    parties: Array.from({ length: tranches }, (_, i) => {
-      const zm = (i + 0.5) * dz;
-      return {
-        forme: "boite" as const,
-        taille: [x1 - x0, 0.003, dz + 0.002] as [number, number, number],
-        materiau: "nuit-tache-soleil",
-        decalage: [pente * zm, 0.002, zm] as [number, number, number],
-      };
-    }),
+    parties: [
+      { forme: "sphere", rayon, materiau: "nuit-papier", decalage: [0, yc, 0] },
+      ...Array.from({ length: cotes }, (_, i) => {
+        const h = rayon * (-0.84 + (1.68 * i) / (cotes - 1));
+        return {
+          forme: "cylindre" as const,
+          rayon: Math.sqrt(rayon * rayon - h * h) + 0.0015,
+          hauteur: 0.002,
+          materiau: "nuit-papier-cote",
+          decalage: [0, yc + h, 0] as [number, number, number],
+        };
+      }),
+      {
+        forme: "cylindre",
+        rayon: 0.004,
+        hauteur: 2.5 - yc - rayon,
+        materiau: "laque-blanc",
+        decalage: [0, (2.5 + yc + rayon) / 2, 0],
+      },
+    ],
   };
 }
 
 // Relevés photo chambre brune.
 const RAD_BRUNE = { x: 8.8, largeur: 0.84, hauteur: 0.68, bas: 0.1 };
 const xTuyauBrune = RAD_BRUNE.x - RAD_BRUNE.largeur / 2 - 0.03;
-// Soleil sur la photo : lumière venant du nord-est (≈ 29° à l'est du nord,
-// ≈ 35° de hauteur) ; taches à l'ouest-sud-ouest de la fenêtre.
-const PENTE_SOLEIL = -0.554; // dx/dz = −tan 29°
+// Soleil : celui du modèle (index.ts, azimut 30°, élévation 40°) traverse la
+// fenêtre et dessine les taches au sol ; plus de taches peintes.
 
 export const pieces: Piece[] = [
   {
@@ -212,12 +224,10 @@ export const pieces: Piece[] = [
         0.22,
         "nuit-tuyau-noir",
       ),
-      // Plinthes claires (≈ 6 cm) sur les murs vus.
-      plaque("plinthe-ch1-n", "Plinthe", (bOuest + bEst) / 2, bNord + 0.006, [bEst - bOuest, 0.06, 0.012], 0.03, "nuit-plinthe"),
-      plaque("plinthe-ch1-e", "Plinthe", bEst - 0.006, (B_Z0 + B_Z1) / 2, [B_Z1 - B_Z0 - EXT, 0.06, 0.012], 0.03, "nuit-plinthe", 90),
-      // Deux taches de soleil (un vantail chacune), relevées au sol.
-      tacheSoleil("soleil-ch1-a", 7.5, 7.99, 1.27, 2.92, PENTE_SOLEIL),
-      tacheSoleil("soleil-ch1-b", 8.18, 8.66, 1.22, 2.9, PENTE_SOLEIL),
+      // Plinthes fines (≈ 4 cm) de la couleur du mur : sombres sous le mur
+      // brun, beige rosé le long du mur est.
+      plaque("plinthe-ch1-n", "Plinthe", (bOuest + bEst) / 2, bNord + 0.004, [bEst - bOuest, 0.04, 0.008], 0.02, "nuit-plinthe-brune"),
+      plaque("plinthe-ch1-e", "Plinthe", bEst - 0.004, (B_Z0 + B_Z1) / 2, [B_Z1 - B_Z0 - EXT, 0.04, 0.008], 0.02, "nuit-plinthe-rose", 90),
     ],
     lumieres: [
       { type: "plafonnier", position: [(B_X0 + B_X1) / 2, 2.4, (B_Z0 + B_Z1) / 2], intensite: 0.3 },
@@ -246,7 +256,7 @@ export const pieces: Piece[] = [
       [C_X1, C_Z1],
       [C_X0, C_Z1],
     ],
-    sol: "nuit-stratifie",
+    sol: "nuit-stratifie-bleue",
     plafond: "plafond",
     meubles: [
       // Bleu peint sur la face intérieure du mur sud : bande basse sur toute
@@ -286,44 +296,24 @@ export const pieces: Piece[] = [
           },
         ],
       },
-      // Tuyau blanc sous le plafond le long du mur est, qui redescend dans
-      // l'angle sud-est (à gauche de la fenêtre).
+      // Tuyau blanc décollé du mur (≈ 5 cm), sous le plafond le long du mur
+      // est (à gauche sur la photo), qui redescend dans l'angle sud-est
+      // jusqu'au niveau du radiateur.
       plaque(
         "tuyau-ch2",
         "Tuyau",
-        cEst - 0.03,
+        cEst - 0.05,
         (cEstNord + cSud) / 2,
-        [0.03, 0.03, cSud - cEstNord],
-        2.4,
+        [0.04, 0.04, cSud - cEstNord - 0.05],
+        2.36,
         "nuit-tuyau-blanc",
       ),
-      plaque("tuyau-ch2-descente", "Tuyau", cEst - 0.03, cSud - 0.03, [0.03, 2.2, 0.03], 1.3, "nuit-tuyau-blanc"),
-      // Plinthes claires.
-      plaque("plinthe-ch2-e", "Plinthe", cEst - 0.006, (cEstNord + cSud) / 2, [cSud - cEstNord, 0.06, 0.012], 0.03, "nuit-plinthe", 90),
-      plaque("plinthe-ch2-o", "Plinthe", cOuest + 0.006, (C_Z0 + C_Z1) / 2, [C_Z1 - C_Z0 - EXT, 0.06, 0.012], 0.03, "nuit-plinthe", 90),
-      plaque("plinthe-ch2-s", "Plinthe", (cOuest + cEst) / 2, cSud - 0.016, [cEst - cOuest, 0.06, 0.012], 0.03, "nuit-plinthe"),
-      {
-        id: "suspension-boule",
-        nom: "Suspension boule papier",
-        position: [4.17, 14.99],
-        bloquant: false,
-        estime: true,
-        parties: [
-          {
-            forme: "sphere",
-            rayon: 0.25,
-            materiau: "laque-blanc",
-            decalage: [0, 2.2, 0],
-          },
-          {
-            forme: "cylindre",
-            rayon: 0.004,
-            hauteur: 0.05,
-            materiau: "laque-blanc",
-            decalage: [0, 2.475, 0],
-          },
-        ],
-      },
+      plaque("tuyau-ch2-descente", "Tuyau", cEst - 0.05, cSud - 0.05, [0.04, 1.98, 0.04], 1.39, "nuit-tuyau-blanc"),
+      // Plinthes fines blanc cassé.
+      plaque("plinthe-ch2-e", "Plinthe", cEst - 0.004, (cEstNord + cSud) / 2, [cSud - cEstNord, 0.04, 0.008], 0.02, "nuit-plinthe", 90),
+      plaque("plinthe-ch2-o", "Plinthe", cOuest + 0.004, (C_Z0 + C_Z1) / 2, [C_Z1 - C_Z0 - EXT, 0.04, 0.008], 0.02, "nuit-plinthe", 90),
+      plaque("plinthe-ch2-s", "Plinthe", (cOuest + cEst) / 2, cSud - 0.014, [cEst - cOuest, 0.04, 0.008], 0.02, "nuit-plinthe"),
+      lanterne(4.17, 14.99, 0.22, 2.26),
     ],
     lumieres: [
       { type: "plafonnier", position: [4.17, 1.9, 14.99], intensite: 0.35 },
