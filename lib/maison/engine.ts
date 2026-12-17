@@ -278,6 +278,13 @@ export class MoteurMaison {
     this.renderer.render(this.scene, this.camera);
   }
 
+  /** Place le visiteur (débogage, tests automatisés). */
+  placer(x: number, z: number, capDeg: number, y = 0) {
+    this.pos.set(x, z);
+    this.cap = THREE.MathUtils.degToRad(capDeg);
+    this.y = this.yVu = y;
+  }
+
   /** Position courante sur le plan, pour l'affichage et le débogage. */
   etat() {
     return { x: this.pos.x, z: this.pos.y, y: this.y, cap: THREE.MathUtils.radToDeg(this.cap) };

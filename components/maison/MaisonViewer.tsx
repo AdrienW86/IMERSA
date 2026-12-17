@@ -9,7 +9,7 @@ import type { Maison, PointDeVue } from "@/lib/maison/types";
 declare global {
   interface Window {
     /** Utilisé par scripts/maison-capture.mjs. */
-    __maison?: { pret: boolean; rendre: () => void; etat: () => { x: number; z: number; y: number; cap: number }; vues: Array<PointDeVue & { piece: string }> };
+    __maison?: { pret: boolean; rendre: () => void; etat: () => { x: number; z: number; y: number; cap: number }; placer: (x: number, z: number, cap: number, y?: number) => void; vues: Array<PointDeVue & { piece: string }> };
   }
 }
 
@@ -58,6 +58,7 @@ export default function MaisonViewer() {
       pret: false,
       rendre: () => m.rendre(),
       etat: () => m.etat(),
+      placer: (x, z, cap, y) => m.placer(x, z, cap, y),
       vues: maison.pieces.flatMap((p) => (p.vues ?? []).map((vv) => ({ ...vv, piece: p.id }))),
     };
     return () => {
