@@ -304,8 +304,9 @@ export function construireMaison(m: Maison): MaisonConstruite {
         parent.add(g);
         construireCadre(o.largeur, o.hauteur, o.vantaux ?? Math.max(1, Math.round(o.largeur / 0.7)), o.cadre, g);
         // Toile de fond à l'extérieur : elle reçoit la vue par la fenêtre
-        // quand les photos sont projetées (sinon, un ciel uni).
-        const cote = mur.faceGauche === "exterieur" ? -1 : mur.faceDroite === "exterieur" ? 1 : 0;
+        // quand les photos sont projetées (sinon, un ciel uni). Inutile quand
+        // la maison a un vrai extérieur (sol et ciel).
+        const cote = m.exterieur ? 0 : mur.faceGauche === "exterieur" ? -1 : mur.faceDroite === "exterieur" ? 1 : 0;
         if (cote) {
           const fond = new THREE.Mesh(new THREE.PlaneGeometry(o.largeur + 4, o.hauteur + 3), fondExterieur);
           const recul = 2.5;
@@ -317,7 +318,7 @@ export function construireMaison(m: Maison): MaisonConstruite {
           );
           fond.rotation.y = angle + (cote > 0 ? Math.PI : 0);
           fond.name = "fond-fenetre";
-          racine.add(fond);
+          parent.add(fond);
         }
       }
       // On ne traverse que les portes et passages.
