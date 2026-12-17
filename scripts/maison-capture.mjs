@@ -20,7 +20,10 @@ const modele = process.argv[2];
 if (!modele) throw new Error("Usage : node scripts/maison-capture.mjs <idModele> [url] [idVue …]");
 const base = process.argv[3] ?? "http://localhost:3000";
 const filtre = new Set(process.argv.slice(4));
-const sortie = path.resolve("maison-captures", modele);
+// Par défaut la maquette seule (pour juger la géométrie et les matériaux) ;
+// MAISON_PHOTOS=1 capture le rendu avec les photos projetées.
+const photos = process.env.MAISON_PHOTOS === "1";
+const sortie = path.resolve("maison-captures", modele + (photos ? "-photos" : ""));
 await mkdir(sortie, { recursive: true });
 
 const browser = await chromium.launch({
@@ -30,7 +33,7 @@ const browser = await chromium.launch({
 async function capturer(query, largeur, hauteur, fichier) {
   const page = await browser.newPage({ viewport: { width: largeur, height: hauteur } });
   page.on("console", (m) => m.type() === "error" && console.error("  [page]", m.text()));
-  await page.goto(`${base}/maison?m=${modele}&capture${query}`);
+  await page.goto(`${base}/maison?m=${modele}&capture${photos ? "" : "&photos=0"}${query}`);
   await page.waitForFunction(() => window.__maison?.pret, null, { timeout: 120_000 });
   // Badge de développement Next.js : hors de la comparaison.
   await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });

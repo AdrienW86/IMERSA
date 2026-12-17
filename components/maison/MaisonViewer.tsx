@@ -31,6 +31,8 @@ export default function MaisonViewer() {
   const moteur = useRef<MoteurMaison | null>(null);
   const [verrou, setVerrou] = useState(false);
   const [pret, setPret] = useState(false);
+  const [photos, setPhotos] = useState(true);
+  const [aPhotos, setAPhotos] = useState(false);
   const [vue, setVue] = useState<PointDeVue | undefined>();
   // Composant chargé sans rendu serveur : window est disponible dès le départ.
   const [maison] = useState<Maison | null>(() => {
@@ -44,14 +46,31 @@ export default function MaisonViewer() {
     const v = trouverVue(maison, params.get("vue"));
     const capture = params.has("capture");
     setVue(v);
-    const m = new MoteurMaison(canvas.current, maison, {
+    // ?pos=x,z,cap : point de départ libre (contrôle visuel, captures).
+    const pos = params.get("pos")?.split(",").map(Number);
+    const modele =
+      pos && pos.length >= 2 && pos.every(Number.isFinite)
+        ? { ...maison, depart: { position: [pos[0], pos[1]] as [number, number], cap: pos[2] ?? 0 } }
+        : maison;
+    const m = new MoteurMaison(canvas.current, modele, {
       vue: v,
       capture,
+      photos: params.get("photos") !== "0",
       onVerrou: setVerrou,
       onPret: () => {
         setPret(true);
-        if (window.__maison) window.__maison.pret = true;
-        if (capture) m.rendre();
+        setAPhotos(m.aDesPhotos);
+        if (!capture) {
+          if (window.__maison) window.__maison.pret = true;
+          return;
+        }
+        // Certains shaders finissent de compiler après la première image :
+        // on en dessine une seconde avant de déclarer la capture prête.
+        m.rendre();
+        setTimeout(() => {
+          m.rendre();
+          if (window.__maison) window.__maison.pret = true;
+        }, 1500);
       },
     });
     moteur.current = m;
@@ -112,6 +131,18 @@ export default function MaisonViewer() {
           >
             Quitter
           </Link>
+          {aPhotos && (
+            <button
+              type="button"
+              className="absolute right-4 top-16 rounded-full bg-black/45 px-4 py-2 text-sm backdrop-blur"
+              onClick={() => {
+                moteur.current?.setPhotos(!photos);
+                setPhotos(!photos);
+              }}
+            >
+              {photos ? "Voir la maquette" : "Voir les photos"}
+            </button>
+          )}
           <Joystick onChange={(av, lat) => moteur.current?.setJoystick(av, lat)} />
         </>
       )}
