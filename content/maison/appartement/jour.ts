@@ -22,10 +22,38 @@ import { ph, vantail } from "./commun";
 
 /** Matériaux propres à la section (s'ajoutent à ceux de commun.ts). */
 export const materiaux: Record<string, Materiau> = {
-  // Gris moyen légèrement bleuté des murs nord et sud du séjour.
-  "gris-sejour": { couleur: "#7b7f83", rugosite: 0.9 },
-  // Crépi moucheté gris-beige du bar.
-  "crepi-bar": { couleur: "#a39e95", rugosite: 0.97 },
+  // Gris moyen neutre des murs nord et sud du séjour (#6e7074 sur photo ;
+  // teinte légèrement chaude pour compenser la lumière bleutée du ciel).
+  "gris-sejour": { couleur: "#646668", rugosite: 0.9 },
+  // Gris du mur sud du séjour (autour du passage vers le hall) : face nord,
+  // peu éclairée par le rendu ; plus clair et légèrement émissif pour
+  // retrouver ≈ #787471 de la photo. Utilisé seulement si commun.ts
+  // l'attribue à cette face (demande du tour 3). Non vérifié en rendu.
+  "jour-gris-sud": { couleur: "#7a7876", rugosite: 0.9, emission: "#1c1b1a" },
+  // Crépi granité gris-beige moucheté du bar (texture générée, 40 cm).
+  "crepi-bar": {
+    couleur: "#ffffff",
+    rugosite: 0.97,
+    texture: { url: "/maison/appartement/textures/jour-crepi.jpg", tailleM: [0.4, 0.4] },
+  },
+  // Carrelage de la cuisine posé à 45° (même carreau de 33 cm, pivoté).
+  "jour-carrelage-45": {
+    couleur: "#ffffff",
+    rugosite: 0.35,
+    texture: {
+      url: "/maison/appartement/textures/jour-carrelage-45.jpg",
+      tailleM: [0.9334, 0.9334],
+    },
+  },
+  // Plafond du séjour : blanc cassé clair, légère émission pour compenser
+  // l'éclairage indirect que le rendu ne calcule pas.
+  "jour-plafond": { couleur: "#ffffff", rugosite: 0.95, emission: "#707070" },
+  // Blanc cassé des murs blancs du séjour (photo ≈ #e8e4dc) : plus clair que
+  // `blanc` de commun.ts, avec une légère émission (éclairage indirect).
+  "jour-blanc": { couleur: "#f7f4ee", rugosite: 0.92, emission: "#2e2c29" },
+  // Bandeau horizontal sous les fenêtres et tuyaux le long du sol.
+  "jour-bandeau": { couleur: "#807e7b", rugosite: 0.8 },
+  "jour-tuyau": { couleur: "#5e5f61", rugosite: 0.5 },
   // Dessus sombre du bar et plan de travail de la cuisine.
   "plan-sombre": { couleur: "#3a3b3d", rugosite: 0.35 },
   // Radiateurs crème.
@@ -82,11 +110,13 @@ export const pieces: Piece[] = [
       [0, 5.1],
     ],
     sol: "carrelage",
-    plafond: "plafond",
+    plafond: "jour-plafond",
     meubles: [
       // --- Cuisine le long du mur ouest (du nord au sud : colonne four,
       // plaque, évier, réfrigérateur dans l'angle sud-ouest de l'alcôve).
       {
+        // Colonne blanche (caisson et joues blancs) : porte basse noire
+        // laquée, four encastré à façade blanche et vitre noire, bandeau noir.
         id: "four-colonne",
         nom: "Colonne four blanche",
         position: [K + 0.3, 5.42],
@@ -94,36 +124,101 @@ export const pieces: Piece[] = [
         parties: [
           {
             forme: "boite",
-            taille: [0.6, 1.45, 0.6],
+            taille: [0.6, 1.4, 0.6],
             materiau: "laque-blanc",
-            decalage: [0, 0.725, 0],
+            decalage: [0, 0.8, 0],
+          },
+          // Pieds (socle en retrait).
+          {
+            forme: "boite",
+            taille: [0.5, 0.1, 0.5],
+            materiau: "verre-noir",
+            decalage: [-0.02, 0.05, 0],
           },
           // Porte basse noire laquée.
           {
             forme: "boite",
-            taille: [0.012, 0.68, 0.54],
+            taille: [0.012, 0.62, 0.54],
             materiau: "noir-brillant",
-            decalage: [0.305, 0.44, 0],
+            decalage: [0.305, 0.42, 0],
           },
-          // Four encastré : façade inox, porte vitrée noire.
+          // Four encastré : façade blanche, bandeau de commandes, vitre noire.
           {
             forme: "boite",
-            taille: [0.012, 0.58, 0.54],
-            materiau: "inox",
-            decalage: [0.305, 1.08, 0],
+            taille: [0.012, 0.58, 0.56],
+            materiau: "laque-blanc",
+            decalage: [0.306, 1.03, 0],
           },
           {
             forme: "boite",
-            taille: [0.016, 0.36, 0.44],
+            taille: [0.016, 0.3, 0.38],
             materiau: "verre-noir",
-            decalage: [0.308, 1.02, 0],
+            decalage: [0.31, 0.97, 0],
           },
-          // Bandeau noir brillant en haut de colonne.
           {
             forme: "boite",
-            taille: [0.62, 0.08, 0.6],
+            taille: [0.014, 0.03, 0.1],
+            materiau: "verre-noir",
+            decalage: [0.31, 1.26, -0.02],
+          },
+          // Bandeau noir brillant en haut de façade.
+          {
+            forme: "boite",
+            taille: [0.014, 0.16, 0.58],
             materiau: "noir-brillant",
-            decalage: [0.01, 1.41, 0],
+            decalage: [0.307, 1.41, 0],
+          },
+        ],
+      },
+      {
+        // Carrelage pivoté de 45° de la zone cuisine (derrière le bar) ;
+        // plaque de 2 mm posée sur le sol, non bloquante.
+        id: "sol-cuisine-45",
+        nom: "Carrelage cuisine posé à 45°",
+        position: [0, 0],
+        bloquant: false,
+        estime: true,
+        parties: [
+          {
+            forme: "boite",
+            taille: [3.225, 0.002, 3.31],
+            materiau: "jour-carrelage-45",
+            decalage: [0.9125, 0.001, 6.755],
+          },
+          {
+            forme: "boite",
+            taille: [2.4, 0.002, 0.68],
+            materiau: "jour-carrelage-45",
+            decalage: [1.325, 0.001, 4.76],
+          },
+        ],
+      },
+      {
+        // Bandeau horizontal sous l'appui des fenêtres, sur tout le mur gris
+        // nord, et deux tuyaux de chauffage le long du sol.
+        id: "bandeau-tuyaux-nord",
+        nom: "Bandeau et tuyaux du mur des fenêtres",
+        position: [2.8425, F],
+        bloquant: false,
+        estime: true,
+        parties: [
+          {
+            forme: "boite",
+            taille: [5.435, 0.035, 0.04],
+            materiau: "jour-bandeau",
+            decalage: [0, 0.895, 0.02],
+          },
+          {
+            forme: "boite",
+            taille: [5.435, 0.028, 0.028],
+            materiau: "jour-tuyau",
+            decalage: [0, 0.075, 0.03],
+          },
+          {
+            forme: "boite",
+            taille: [5.435, 0.028, 0.028],
+            materiau: "jour-tuyau",
+            decalage: [0, 0.125, 0.065],
           },
         ],
       },
@@ -286,6 +381,10 @@ export const pieces: Piece[] = [
       vantail("porte-chambre-brune", 6.04, 5.12, 0, "porte-noire"),
     ],
     lumieres: [
+      // Éclairage d'appoint doux (sans ombre) pour éclaircir murs et plafond.
+      { type: "lampe", position: [2.8, 1.9, 1.8], intensite: 1.2, portee: 5 },
+      { type: "lampe", position: [3.6, 1.9, 5.2], intensite: 1.2, portee: 5 },
+      { type: "lampe", position: [0.9, 1.9, 6.8], intensite: 0.8, portee: 4 },
       {
         type: "spot",
         position: [1.3, 2.45, 6.5],

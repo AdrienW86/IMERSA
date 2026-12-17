@@ -23,7 +23,12 @@ import { ph } from "./commun";
  */
 
 const OUEST = 3.15; // mur ouest du hall et du dégagement
-const EST = 6.0; // mur est (palier)
+const EST = 6.0; // axe du mur est (palier)
+// Faces intérieures réelles des murs de commun.ts (repère de ce fichier,
+// soit nouveau repère + (0,43 ; −2,95)) : le mur est (façade, 25 cm) a sa
+// face hall à x = 5,475 + 0,43 ; le mur ouest du cellier (façade) à 1,245 + 0,43.
+const FACE_EST = 5.905;
+const FACE_NICHE_O = 4.34; // retour de la niche du placard (cloison x = 3,87)
 const NORD = 4.8; // mur séjour / hall
 const BAIE = 8.6; // mur hall / dégagement (baie à chambranle)
 const NICHE = 9.0; // fond de la niche du placard
@@ -35,14 +40,17 @@ const E = 0.04; // demi-épaisseur d'une cloison
 
 /** Matériaux propres à la section (préfixés pour éviter les collisions). */
 export const materiaux: Record<string, Materiau> = {
-  "circ-gris-entree": { couleur: "#6b6d70", rugosite: 0.95 },
-  "circ-placard": { couleur: "#efe6cf", rugosite: 0.45 },
+  "circ-gris-entree": { couleur: "#808388", rugosite: 0.95 },
+  "circ-placard": { couleur: "#f6ecd2", rugosite: 0.45, emission: "#3a3320" },
+  "circ-chrome": { couleur: "#d9dbdd", rugosite: 0.25, metal: 0.25 },
+  "circ-plinthe-gris": { couleur: "#b4b7ba", rugosite: 0.35 },
+  "circ-coffret": { couleur: "#ece6d8", rugosite: 0.4 },
   "circ-alu": { couleur: "#c4c6c8", rugosite: 0.35, metal: 0.8 },
   "circ-profil-bleu": { couleur: "#3e4b6b", rugosite: 0.4, metal: 0.3 },
   "circ-chambranle": { couleur: "#e6dcc3", rugosite: 0.5 },
   "circ-plinthe": { couleur: "#d9d6cf", rugosite: 0.35 },
   "circ-porte-gris-bleu": { couleur: "#4a5a7a", rugosite: 0.45 },
-  "circ-rose-cellier": { couleur: "#dccbcb", rugosite: 0.92 },
+  "circ-rose-cellier": { couleur: "#f0dcd4", rugosite: 0.92, emission: "#40332e" },
   "circ-console": { couleur: "#1e1e1e", rugosite: 0.5, metal: 0.3 },
 };
 
@@ -92,7 +100,11 @@ function chambranle(
 }
 
 /** Plinthe carrelée de 8 cm : segments [x0, z0, x1, z1] (le long d'un mur). */
-function plinthes(id: string, segments: [number, number, number, number][]): Meuble {
+function plinthes(
+  id: string,
+  segments: [number, number, number, number][],
+  materiau = "circ-plinthe",
+): Meuble {
   return {
     id,
     nom: "Plinthes carrelées",
@@ -103,7 +115,7 @@ function plinthes(id: string, segments: [number, number, number, number][]): Meu
       boite(
         [Math.max(Math.abs(x1 - x0), 0.012), 0.08, Math.max(Math.abs(z1 - z0), 0.012)],
         [(x0 + x1) / 2, 0.04, (z0 + z1) / 2],
-        "circ-plinthe",
+        materiau,
       ),
     ),
   };
@@ -115,40 +127,43 @@ function plinthes(id: string, segments: [number, number, number, number][]): Meu
 const placard: Meuble = {
   id: "placard-entree",
   nom: "Placard coulissant (2 vantaux)",
-  position: [(4.3 + EST) / 2, (FACE_PLACARD + NICHE) / 2],
+  position: [(FACE_NICHE_O + FACE_EST) / 2, (FACE_PLACARD + NICHE) / 2],
   bloquant: true,
   estime: true,
   parties: [
-    boite([1.7, 2.45, NICHE - FACE_PLACARD], [0, 1.225, 0], "circ-placard"),
-    boite([0.025, 2.45, 0.02], [-0.84, 1.225, -0.3], "circ-profil-bleu"),
-    boite([0.025, 2.45, 0.02], [0.84, 1.225, -0.3], "circ-profil-bleu"),
+    boite([FACE_EST - FACE_NICHE_O, 2.45, NICHE - FACE_PLACARD], [0, 1.225, 0], "circ-placard"),
+    boite([0.025, 2.45, 0.02], [-(FACE_EST - FACE_NICHE_O) / 2 + 0.013, 1.225, -0.3], "circ-profil-bleu"),
+    boite([0.025, 2.45, 0.02], [(FACE_EST - FACE_NICHE_O) / 2 - 0.013, 1.225, -0.3], "circ-profil-bleu"),
     boite([0.02, 2.45, 0.02], [0, 1.225, -0.3], "circ-alu"),
-    boite([1.7, 0.05, 0.03], [0, 2.45, -0.3], "circ-alu"),
-    boite([1.7, 0.03, 0.03], [0, 0.015, -0.3], "circ-alu"),
+    boite([FACE_EST - FACE_NICHE_O, 0.05, 0.03], [0, 2.45, -0.3], "circ-alu"),
+    boite([FACE_EST - FACE_NICHE_O, 0.03, 0.03], [0, 0.015, -0.3], "circ-alu"),
   ],
 };
 
-/** Porte palière fermée (noire), rosace inox côté nord (serrure). */
+/** Porte palière fermée (noire), au nu de la face hall du mur ; rosace ronde
+ * chromée et béquille argent côté nord. */
 const PALIER = { debut: 7.46, fin: 8.29 };
 const portePalier: Meuble = {
   id: "porte-palier",
   nom: "Porte palière",
-  position: [EST, (PALIER.debut + PALIER.fin) / 2],
+  position: [FACE_EST + 0.03, (PALIER.debut + PALIER.fin) / 2],
   rotation: 90,
   bloquant: true,
   estime: true,
   parties: [
     boite([0.83, 2.04, 0.05], [0, 1.02, 0], "porte-noire"),
     // locale +x = nord ; locale -z = face côté hall.
-    boite([0.12, 0.12, 0.02], [0.28, 1.02, -0.06], "inox"),
-    boite([0.03, 0.12, 0.05], [0.33, 1.02, -0.08], "inox"),
+    { forme: "sphere", rayon: 0.035, materiau: "circ-chrome", decalage: [0.33, 1.02, -0.025] },
+    boite([0.13, 0.024, 0.024], [0.27, 1.02, -0.075], "circ-chrome"),
+    boite([0.02, 0.024, 0.05], [0.33, 1.02, -0.055], "circ-chrome"),
+    { forme: "sphere", rayon: 0.022, materiau: "circ-chrome", decalage: [0.33, 0.86, -0.025] },
   ],
 };
 
 const interphone: Meuble = {
   id: "interphone",
   nom: "Interphone",
-  position: [EST - E - 0.04, 7.15],
+  position: [FACE_EST - 0.04, 7.15],
   bloquant: false,
   estime: true,
   parties: [boite([0.07, 0.24, 0.1], [0, 1.45, 0], "laque-blanc")],
@@ -166,8 +181,10 @@ const porteSalleEau: Meuble = {
   parties: [
     boite([0.83, 2.04, 0.04], [0, 1.02, 0], "circ-porte-gris-bleu"),
     // locale +x = nord, locale +z = est (côté hall) : poignée au sud.
-    boite([0.03, 0.2, 0.02], [-0.33, 1.02, 0.035], "inox"),
-    boite([0.03, 0.02, 0.12], [-0.33, 1.05, 0.08], "inox"),
+    // Plaque longue argent ≈ 25 cm et béquille argent.
+    boite([0.045, 0.25, 0.012], [-0.34, 1.0, 0.026], "circ-chrome"),
+    boite([0.02, 0.024, 0.05], [-0.34, 1.05, 0.05], "circ-chrome"),
+    boite([0.12, 0.024, 0.024], [-0.29, 1.05, 0.074], "circ-chrome"),
   ],
 };
 
@@ -184,23 +201,26 @@ const porteCellier: Meuble = {
   parties: [
     boite([0.83, 2.04, 0.02], [0, 1.02, -0.01], "laque-blanc"),
     boite([0.83, 2.04, 0.02], [0, 1.02, 0.01], "circ-porte-gris-bleu"),
-    boite([0.03, 0.2, 0.02], [-0.33, 1.02, -0.035], "inox"),
-    boite([0.12, 0.02, 0.03], [-0.29, 1.05, -0.06], "inox"),
+    boite([0.045, 0.25, 0.012], [-0.34, 1.0, -0.026], "circ-chrome"),
+    boite([0.12, 0.024, 0.024], [-0.29, 1.05, -0.07], "circ-chrome"),
   ],
 };
 
-const FACE_CELLIER_O = OUEST_CELLIER + E;
+const FACE_CELLIER_O = 1.675; // face cellier du mur de façade ouest
+/** Coffret électrique beige-blanc ≈ 30 × 57 cm (bas à 1,35 m), goulotte
+ * blanche descendant vers une prise à ≈ 0,8 m. */
 const tableau: Meuble = {
   id: "tableau-electrique",
-  nom: "Tableau électrique et gaine",
-  position: [FACE_CELLIER_O, 9.5],
+  nom: "Tableau électrique et goulotte",
+  position: [FACE_CELLIER_O, 9.49],
   bloquant: false,
   estime: true,
   parties: [
-    boite([0.1, 0.5, 0.27], [0.05, 1.98, 0], "laque-blanc"),
-    boite([0.105, 0.05, 0.25], [0.05, 2.1, 0], "circ-console"),
-    boite([0.03, 0.8, 0.03], [0.015, 1.33, -0.12], "laque-blanc"),
-    boite([0.04, 0.07, 0.07], [0.02, 0.92, -0.12], "laque-blanc"),
+    boite([0.09, 0.57, 0.29], [0.045, 1.635, 0], "circ-coffret"),
+    boite([0.092, 0.012, 0.27], [0.045, 1.72, 0], "circ-plinthe-gris"),
+    boite([0.092, 0.06, 0.24], [0.045, 1.82, 0], "laque-blanc"),
+    boite([0.02, 0.5, 0.025], [0.01, 1.1, -0.115], "laque-blanc"),
+    boite([0.03, 0.07, 0.07], [0.015, 0.8, -0.115], "laque-blanc"),
   ],
 };
 
@@ -213,12 +233,16 @@ const etageres: Meuble = {
   estime: true,
   parties: [
     // Mur du fond (ouest), du tableau jusqu'à l'angle nord.
-    boite([0.3, 0.025, 0.72], [FACE_CELLIER_O + 0.15, 1.9, 9.0], "laque-blanc"),
-    boite([0.24, 0.18, 0.02], [FACE_CELLIER_O + 0.12, 1.8, 8.85], "circ-console"),
-    boite([0.24, 0.18, 0.02], [FACE_CELLIER_O + 0.12, 1.8, 9.2], "circ-console"),
+    boite([0.3, 0.025, 0.7], [FACE_CELLIER_O + 0.15, 1.9, 9.0], "laque-blanc"),
+    // Consoles en équerre (bras vertical + bras horizontal fins).
+    boite([0.025, 0.22, 0.02], [FACE_CELLIER_O + 0.012, 1.78, 9.1], "circ-console"),
+    boite([0.22, 0.02, 0.02], [FACE_CELLIER_O + 0.11, 1.878, 9.1], "circ-console"),
+    boite([0.025, 0.22, 0.02], [FACE_CELLIER_O + 0.012, 1.78, 8.78], "circ-console"),
+    boite([0.22, 0.02, 0.02], [FACE_CELLIER_O + 0.11, 1.878, 8.78], "circ-console"),
     // Mur nord, du fond vers la porte.
-    boite([1.1, 0.025, 0.3], [FACE_CELLIER_O + 0.55, 1.95, BAIE + E + 0.15], "laque-blanc"),
-    boite([0.02, 0.18, 0.24], [FACE_CELLIER_O + 0.9, 1.85, BAIE + E + 0.12], "circ-console"),
+    boite([1.0, 0.025, 0.3], [FACE_CELLIER_O + 0.5, 1.95, BAIE + E + 0.15], "laque-blanc"),
+    boite([0.02, 0.22, 0.025], [FACE_CELLIER_O + 0.75, 1.83, BAIE + E + 0.012], "circ-console"),
+    boite([0.02, 0.02, 0.22], [FACE_CELLIER_O + 0.75, 1.928, BAIE + E + 0.11], "circ-console"),
   ],
 };
 
@@ -239,7 +263,7 @@ export const pieces: Piece[] = [
     meubles: [
       placard,
       portePalier,
-      chambranle("chambranle-palier", "z", PALIER.debut, PALIER.fin, EST - E - 0.01),
+      chambranle("chambranle-palier", "z", PALIER.debut, PALIER.fin, FACE_EST - 0.01),
       interphone,
       porteSalleEau,
       chambranle("chambranle-salle-eau", "z", SDE.debut, SDE.fin, OUEST + E + 0.01),
@@ -252,9 +276,9 @@ export const pieces: Piece[] = [
       plinthes("plinthes-hall", [
         [OUEST + E + 0.005, NORD + E, OUEST + E + 0.005, SDE.debut - 0.07],
         [OUEST + E + 0.005, SDE.fin + 0.07, OUEST + E + 0.005, BAIE - E],
-        [EST - E - 0.005, NORD + E, EST - E - 0.005, PALIER.debut - 0.07],
-        [OUEST + E, NORD + E + 0.005, 4.6, NORD + E + 0.005],
-        [5.85, NORD + E + 0.005, EST - E, NORD + E + 0.005],
+        [FACE_EST - 0.006, NORD + E, FACE_EST - 0.006, PALIER.debut - 0.07],
+        [OUEST + E, NORD + E + 0.005, 4.28, NORD + E + 0.005],
+        [5.78, NORD + E + 0.005, FACE_EST, NORD + E + 0.005],
         [4.12, BAIE - E - 0.005, 4.3, BAIE - E - 0.005],
       ]),
       plinthes("plinthes-degagement", [
@@ -265,7 +289,7 @@ export const pieces: Piece[] = [
       ]),
     ],
     lumieres: [
-      { type: "plafonnier", position: [4.6, 2.45, 6.7], intensite: 0.5 },
+      { type: "plafonnier", position: [4.6, 2.45, 6.7], intensite: 0.9 },
       { type: "plafonnier", position: [4.0, 2.45, 9.3], intensite: 0.25 },
     ],
     vues: [
@@ -305,13 +329,17 @@ export const pieces: Piece[] = [
       porteCellier,
       tableau,
       etageres,
-      plinthes("plinthes-cellier", [
-        [FACE_CELLIER_O + 0.005, BAIE + E, FACE_CELLIER_O + 0.005, SUD - E],
-        [OUEST_CELLIER + E, BAIE + E + 0.005, OUEST - E, BAIE + E + 0.005],
-        [OUEST_CELLIER + E, SUD - E - 0.005, OUEST - E - 0.85, SUD - E - 0.005],
-      ]),
+      plinthes(
+        "plinthes-cellier",
+        [
+          [FACE_CELLIER_O + 0.006, BAIE + E, FACE_CELLIER_O + 0.006, SUD - E],
+          [FACE_CELLIER_O, BAIE + E + 0.006, OUEST - E, BAIE + E + 0.006],
+          [FACE_CELLIER_O, SUD - E - 0.006, OUEST - E - 0.85, SUD - E - 0.006],
+        ],
+        "circ-plinthe-gris",
+      ),
     ],
-    lumieres: [{ type: "plafonnier", position: [2.35, 2.45, 9.25], intensite: 0.3 }],
+    lumieres: [{ type: "plafonnier", position: [2.35, 2.45, 9.25], intensite: 1.2 }],
     vues: [
       {
         // Photo verticale : depuis le seuil (dégagement), vers le fond ouest ;

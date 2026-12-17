@@ -97,7 +97,7 @@ export function radiateur(
 /** Matériaux partagés. Une section peut ajouter les siens dans son fichier. */
 export const materiaux: Record<string, Materiau> = {
   carrelage: {
-    couleur: "#ffffff",
+    couleur: "#d4d7da",
     rugosite: 0.35,
     texture: {
       url: "/maison/appartement/textures/carrelage.jpg",
@@ -200,21 +200,21 @@ export const murs: Mur[] = [
       },
     ],
   ),
-  mur([0, 5.1], [0, 0], EXT, ["exterieur", "blanc"]),
+  mur([0, 5.1], [0, 0], EXT, ["exterieur", "jour-blanc"]),
   mur([0, 5.1], [-0.825, 5.1], INT, ["gris-sejour", "exterieur"]),
-  mur([-0.825, 5.1], [-0.825, 8.45], EXT, ["blanc", "exterieur"]),
-  mur([-0.825, 8.45], [1.42, 8.45], INT, ["blanc", "exterieur"]),
-  mur([1.42, 8.45], [2.72, 8.45], INT, ["blanc", "faience-beige"]),
-  mur([2.72, 8.45], [2.72, 7.75], INT, ["blanc", "blanc"]),
+  mur([-0.825, 5.1], [-0.825, 8.45], EXT, ["jour-blanc", "exterieur"]),
+  mur([-0.825, 8.45], [1.42, 8.45], INT, ["jour-blanc", "exterieur"]),
+  mur([1.42, 8.45], [2.72, 8.45], INT, ["jour-blanc", "faience-beige"]),
+  mur([2.72, 8.45], [2.72, 7.75], INT, ["jour-blanc", "blanc"]),
   mur(
     [2.72, 7.75],
     [5.6, 7.75],
     INT,
-    ["gris-sejour", "blanc"],
+    ["jour-gris-sud", "blanc"],
     [{ type: "passage", depuisA: 1.13, largeur: 1.5, hauteur: 2.1 }],
   ),
-  mur([5.6, 0], [5.6, 5.6], INT, ["rose", "blanc"], [porte(4.38, 0.77)]),
-  mur([5.6, 5.6], [5.6, 7.75], EXT, ["exterieur", "blanc"]),
+  mur([5.6, 0], [5.6, 5.6], INT, ["rose", "jour-blanc"], [porte(4.38, 0.77)]),
+  mur([5.685, 5.6], [5.685, 7.75], EXT, ["exterieur", "jour-blanc"]),
   // Chambre brune
   mur(
     [5.6, 0],
