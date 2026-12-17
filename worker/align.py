@@ -167,10 +167,10 @@ def compute_alignment(images: list[Image], points: np.ndarray) -> Alignment:
     align.view = {
         "start": [0.0, EYE_HEIGHT, 0.0],
         "yaw": 0.0,
-        "bounds": [round(v, 3) for v in (min_x, min_z, max_x, max_z)],
+        "bounds": [round(float(v), 3) for v in (min_x, min_z, max_x, max_z)],
     }
     # Le scan garde une bonne marge au-delà du trajet (murs, jardin vu par une fenêtre).
-    align.crop = [round(v, 3) for v in (min_x - 4, -0.8, min_z - 4, max_x + 4, 7.0, max_z + 4)]
+    align.crop = [round(float(v), 3) for v in (min_x - 4, -0.8, min_z - 4, max_x + 4, 7.0, max_z + 4)]
     return align
 
 

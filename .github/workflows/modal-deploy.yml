@@ -1,0 +1,43 @@
+# Déploie le calcul des visites sur Modal quand le dossier worker/ change sur master.
+# Secrets du dépôt à créer (Settings > Secrets and variables > Actions) :
+#   MODAL_TOKEN_ID, MODAL_TOKEN_SECRET  (Modal > Settings > API Tokens > New Token)
+name: Calcul des visites (Modal)
+
+on:
+  push:
+    branches: [master]
+    paths: ["worker/**", ".github/workflows/modal-deploy.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ github.repository == 'AdrienW86/IMERSA' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Vérifier les secrets Modal
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+        run: |
+          if [ -z "$MODAL_TOKEN_ID" ]; then
+            echo "::warning::Secrets MODAL_TOKEN_ID / MODAL_TOKEN_SECRET absents : déploiement ignoré."
+            echo "skip=1" >> "$GITHUB_ENV"
+          fi
+      - name: Tests du redressement
+        if: env.skip != '1'
+        working-directory: worker
+        run: |
+          pip install numpy requests
+          python -m unittest test_align
+      - name: Déployer
+        if: env.skip != '1'
+        working-directory: worker
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          pip install modal==1.7.1
+          modal deploy modal_app.py
