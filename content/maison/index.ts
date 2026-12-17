@@ -1,4 +1,5 @@
 import type { Maison } from "@/lib/maison/types";
+import { appartement } from "./appartement";
 import { essai } from "./essai";
 
 /**
@@ -7,5 +8,6 @@ import { essai } from "./essai";
  * public/maison/<id>/) pour que plusieurs maisons évoluent sans se gêner.
  */
 export const maisons: Record<string, Maison> = {
+  appartement,
   essai,
 };

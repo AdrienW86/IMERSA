@@ -63,9 +63,9 @@ export class MoteurMaison {
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1;
+    this.renderer.toneMappingExposure = 1.1;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     this.camera = new THREE.PerspectiveCamera(opts.vue?.fov ?? 70, 1, 0.05, 200);
     this.scene.background = new THREE.Color("#cfd9e2");
@@ -73,9 +73,9 @@ export class MoteurMaison {
     // Réflexions douces d'intérieur (pas de fichier HDR à charger).
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.35;
+    this.scene.environmentIntensity = 0.4;
 
-    this.scene.add(new THREE.HemisphereLight("#eef3ff", "#8a7a66", 0.6));
+    this.scene.add(new THREE.HemisphereLight("#eef3ff", "#b3a690", 0.5));
     const s = maison.soleil;
     if (s) {
       const soleil = new THREE.DirectionalLight("#fff4e0", s.intensite);
@@ -95,6 +95,7 @@ export class MoteurMaison {
       const cam = soleil.shadow.camera;
       cam.left = cam.bottom = -20;
       cam.right = cam.top = 20;
+      cam.updateProjectionMatrix();
       this.scene.add(soleil, soleil.target);
     }
 

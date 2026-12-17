@@ -69,8 +69,8 @@ export function construireMaison(m: Maison): MaisonConstruite {
           tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
           tex.repeat.set(1 / tailleM[0], 1 / tailleM[1]);
           tex.anisotropy = 8;
+          // La couleur du matériau sert de teinte multipliée à la texture.
           mat.map = tex;
-          mat.color.set("#ffffff");
           mat.needsUpdate = true;
         }),
       );
@@ -80,6 +80,7 @@ export function construireMaison(m: Maison): MaisonConstruite {
   };
 
   // --- Murs ---------------------------------------------------------------
+  const cadreBlanc = new THREE.MeshStandardMaterial({ color: "#f2f2ef", roughness: 0.35 });
   const verre = new THREE.MeshPhysicalMaterial({
     color: "#dfe9ef",
     roughness: 0.05,
@@ -87,6 +88,24 @@ export function construireMaison(m: Maison): MaisonConstruite {
     transparent: true,
     opacity: 0.25,
   });
+
+  /** Cadre et montants d'une fenêtre, dans le repère du vitrage `g`. */
+  const construireCadre = (l: number, h: number, vantaux: number, nom: string | undefined, g: THREE.Mesh) => {
+    const mat = nom ? materiau(nom) : cadreBlanc;
+    const e = 0.06;
+    const prof = 0.08;
+    const barre = (w: number, hh: number, x: number, y: number) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, prof), mat);
+      b.position.set(x, y, 0);
+      b.castShadow = true;
+      g.add(b);
+    };
+    barre(l, e, 0, h / 2 - e / 2);
+    barre(l, e, 0, -h / 2 + e / 2);
+    barre(e, h, -l / 2 + e / 2, 0);
+    barre(e, h, l / 2 - e / 2, 0);
+    for (let i = 1; i < vantaux; i++) barre(e * 1.4, h, -l / 2 + (l * i) / vantaux, 0);
+  };
 
   const construireMur = (mur: Mur) => {
     const H = mur.hauteur ?? m.hauteurSousPlafond;
@@ -138,6 +157,7 @@ export function construireMaison(m: Maison): MaisonConstruite {
         g.position.set(mur.a[0] + ux * s, bas + o.hauteur / 2, mur.a[1] + uz * s);
         g.rotation.y = angle;
         racine.add(g);
+        construireCadre(o.largeur, o.hauteur, o.vantaux ?? Math.max(1, Math.round(o.largeur / 0.7)), o.cadre, g);
       }
       // On ne traverse que les portes et passages.
       obstacle(curseur, o.type === "porte" || o.type === "passage" ? s0 : s1);
@@ -163,6 +183,9 @@ export function construireMaison(m: Maison): MaisonConstruite {
     const plafond = new THREE.Mesh(geo, matPlafond);
     plafond.rotation.x = -Math.PI / 2;
     plafond.position.y = p.hauteur ?? m.hauteurSousPlafond;
+    // Le plafond fait office de toit pour le soleil : sinon la lumière
+    // tombe partout dans la pièce au lieu de passer par les fenêtres.
+    plafond.castShadow = true;
     racine.add(plafond);
 
     for (const meuble of p.meubles ?? []) attentes.push(construireMeuble(meuble));
