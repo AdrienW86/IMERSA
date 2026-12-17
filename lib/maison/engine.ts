@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { construireMaison, type Obstacle } from "./build";
+import { construireMaison, type Obstacle, type ZoneEscalier } from "./build";
 import type { Maison, PointDeVue } from "./types";
 
 const HAUTEUR_YEUX = 1.62;
@@ -42,7 +42,12 @@ export class MoteurMaison {
   private scene = new THREE.Scene();
   private camera: THREE.PerspectiveCamera;
   private obstacles: Obstacle[] = [];
+  private escaliers: ZoneEscalier[] = [];
+  private altitudes: number[] = [0];
   private pos = new THREE.Vector2();
+  /** Altitude des pieds du visiteur (change sur un escalier). */
+  private y = 0;
+  private yVu = 0;
   private cap = 0; // radians, 0 = regarde vers le haut du plan (-z)
   private tangage = 0;
   private touches = new Set<string>();
@@ -68,7 +73,7 @@ export class MoteurMaison {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.camera = new THREE.PerspectiveCamera(opts.vue?.fov ?? 70, 1, 0.05, 200);
-    this.scene.background = new THREE.Color("#cfd9e2");
+    this.scene.background = new THREE.Color(maison.ciel ?? "#cfd9e2");
 
     // Réflexions douces d'intérieur (pas de fichier HDR à charger).
     const pmrem = new THREE.PMREMGenerator(this.renderer);
@@ -98,9 +103,13 @@ export class MoteurMaison {
       this.scene.add(soleil, soleil.target);
     }
 
-    const { racine, obstacles, pret } = construireMaison(maison);
+    const { racine, obstacles, escaliers, altitudes, pret } = construireMaison(maison);
     this.scene.add(racine);
     this.obstacles = obstacles;
+    this.escaliers = escaliers;
+    this.altitudes = altitudes;
+    const nDepart = maison.niveaux?.find((n) => n.id === maison.depart.niveau);
+    this.y = this.yVu = nDepart?.altitude ?? 0;
     pret.then(() => opts.onPret?.()).catch((e) => console.error("[maison]", e));
 
     this.pos.set(...maison.depart.position);
@@ -208,8 +217,29 @@ export class MoteurMaison {
     for (let i = 0; i < pas; i++) {
       this.pos.x += ((fx * av - fz * lat) * v) / pas;
       this.pos.y += ((fz * av + fx * lat) * v) / pas;
-      for (const o of this.obstacles) repousser(this.pos, o, RAYON_VISITEUR);
+      this.majHauteur();
+      // Seuls les obstacles à hauteur du corps comptent (étages, dessous d'escalier).
+      const bas = this.y + 0.3;
+      const haut = this.y + 1.75;
+      for (const o of this.obstacles) {
+        if (o.bas !== undefined && o.haut !== undefined && (o.haut <= bas || o.bas >= haut)) continue;
+        repousser(this.pos, o, RAYON_VISITEUR);
+      }
     }
+  }
+
+  /** Suit les marches d'un escalier, sinon se cale sur le sol du niveau le plus proche. */
+  private majHauteur() {
+    for (const e of this.escaliers) {
+      const h = e.hauteur(this.pos.x, this.pos.y);
+      if (h !== null && Math.abs(h - this.y) < 0.45) {
+        this.y = h;
+        return;
+      }
+    }
+    let best = this.altitudes[0];
+    for (const a of this.altitudes) if (Math.abs(a - this.y) < Math.abs(best - this.y)) best = a;
+    this.y = best;
   }
 
   private placerCamera() {
@@ -219,7 +249,10 @@ export class MoteurMaison {
       this.camera.lookAt(...v.cible);
       return;
     }
-    this.camera.position.set(this.pos.x, HAUTEUR_YEUX, this.pos.y);
+    // Lissage vertical : les marches ne secouent pas la caméra.
+    this.yVu += (this.y - this.yVu) * 0.35;
+    if (Math.abs(this.y - this.yVu) < 1e-3) this.yVu = this.y;
+    this.camera.position.set(this.pos.x, this.yVu + HAUTEUR_YEUX, this.pos.y);
     this.camera.rotation.set(this.tangage, this.cap, 0, "YXZ");
   }
 
@@ -246,7 +279,7 @@ export class MoteurMaison {
 
   /** Position courante sur le plan, pour l'affichage et le débogage. */
   etat() {
-    return { x: this.pos.x, z: this.pos.y, cap: THREE.MathUtils.radToDeg(this.cap) };
+    return { x: this.pos.x, z: this.pos.y, y: this.y, cap: THREE.MathUtils.radToDeg(this.cap) };
   }
 
   detruire() {
