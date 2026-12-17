@@ -1,0 +1,109 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { maison } from "@/content/maison/plan";
+import { MoteurMaison } from "@/lib/maison/engine";
+import type { PointDeVue } from "@/lib/maison/types";
+
+declare global {
+  interface Window {
+    /** Utilisé par scripts/maison-capture.mjs. */
+    __maison?: { pret: boolean; rendre: () => void; etat: () => { x: number; z: number; cap: number }; vues: Array<PointDeVue & { piece: string }> };
+  }
+}
+
+function trouverVue(id: string | null): PointDeVue | undefined {
+  if (!id) return undefined;
+  for (const p of maison.pieces) for (const v of p.vues ?? []) if (v.id === id) return v;
+  return undefined;
+}
+
+/**
+ * Visite libre de la maison décrite dans content/maison/plan.ts.
+ * - ?vue=<id> fige la caméra sur le point de vue d'une photo ;
+ * - &capture coupe la boucle de rendu (captures automatisées).
+ */
+export default function MaisonViewer() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const moteur = useRef<MoteurMaison | null>(null);
+  const [verrou, setVerrou] = useState(false);
+  const [pret, setPret] = useState(false);
+  const [vue, setVue] = useState<PointDeVue | undefined>();
+
+  useEffect(() => {
+    if (!canvas.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const v = trouverVue(params.get("vue"));
+    const capture = params.has("capture");
+    setVue(v);
+    const m = new MoteurMaison(canvas.current, maison, {
+      vue: v,
+      capture,
+      onVerrou: setVerrou,
+      onPret: () => {
+        setPret(true);
+        if (window.__maison) window.__maison.pret = true;
+        if (capture) m.rendre();
+      },
+    });
+    moteur.current = m;
+    window.__maison = {
+      pret: false,
+      rendre: () => m.rendre(),
+      etat: () => m.etat(),
+      vues: maison.pieces.flatMap((p) => (p.vues ?? []).map((vv) => ({ ...vv, piece: p.id }))),
+    };
+    return () => {
+      m.detruire();
+      moteur.current = null;
+      delete window.__maison;
+    };
+  }, []);
+
+  const avance = (v: number) => () => moteur.current?.setAvance(v);
+
+  return (
+    <div className="fixed inset-0 bg-ink text-bone">
+      <canvas ref={canvas} className="block h-full w-full touch-none" />
+      {!vue && (
+        <>
+          <div className="pointer-events-none absolute left-4 top-4 max-w-xs rounded-lg bg-black/45 px-4 py-3 text-sm backdrop-blur">
+            <p className="font-medium">{maison.nom}</p>
+            {!pret && <p className="mt-1 opacity-70">Chargement…</p>}
+            {!verrou && (
+              <p className="mt-1 opacity-80">
+                Cliquez pour regarder à la souris. Z Q S D ou flèches pour marcher, Maj pour accélérer,
+                Échap pour libérer la souris. Sur mobile : glissez pour regarder, maintenez « Avancer ».
+              </p>
+            )}
+          </div>
+          <Link
+            href="/"
+            className="absolute right-4 top-4 rounded-full bg-black/45 px-4 py-2 text-sm backdrop-blur"
+          >
+            Quitter
+          </Link>
+          <div className="absolute bottom-6 left-1/2 flex -translate-x-1/2 gap-3 md:hidden">
+            {[
+              ["Reculer", -1],
+              ["Avancer", 1],
+            ].map(([label, v]) => (
+              <button
+                key={label}
+                type="button"
+                className="select-none rounded-full bg-black/55 px-6 py-3 text-sm"
+                onPointerDown={avance(v as number)}
+                onPointerUp={avance(0)}
+                onPointerLeave={avance(0)}
+                onPointerCancel={avance(0)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
