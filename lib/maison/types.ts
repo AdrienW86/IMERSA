@@ -202,6 +202,12 @@ export interface Maison {
   surfaces?: Surface[];
   /** Point de départ du visiteur (x, z) et direction du regard en degrés. */
   depart: { position: Vec2; cap: number; niveau?: string };
+  /**
+   * Projeter les photos sur le modèle par défaut (oui si absent). À couper
+   * tant que les points de vue ne sont pas calés au pixel : sinon images doublées.
+   * ?photos=1 ou ?photos=0 dans l'URL l'emporte.
+   */
+  projectionPhotos?: boolean;
   /** Couleur du ciel vu par les fenêtres. */
   ciel?: string;
   /** Sol extérieur (pelouse, terrasse) autour de la maison. */

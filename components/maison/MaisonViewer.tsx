@@ -55,7 +55,7 @@ export default function MaisonViewer() {
     const m = new MoteurMaison(canvas.current, modele, {
       vue: v,
       capture,
-      photos: params.get("photos") !== "0",
+      photos: params.has("photos") ? params.get("photos") !== "0" : maison.projectionPhotos !== false,
       onVerrou: setVerrou,
       onPret: () => {
         setPret(true);

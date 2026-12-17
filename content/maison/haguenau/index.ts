@@ -29,6 +29,9 @@ export const haguenau: Maison = {
   ],
   depart: { position: [3.6, 2.6], cap: 135, niveau: "rdc" },
   soleil: { azimut: 320, elevation: 40, intensite: 3.5 },
+  // Points de vue calés à quelques centimètres près seulement : la projection
+  // des photos donne des images doublées. Maquette seule par défaut (?photos=1 pour essayer).
+  projectionPhotos: false,
   ciel: "#dfe8ef",
   exterieur: { materiau: "pelouse", altitude: -0.17 },
 };
