@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { maison } from "@/content/maison/plan";
+import { maisons } from "@/content/maison";
 import { MoteurMaison } from "@/lib/maison/engine";
-import type { PointDeVue } from "@/lib/maison/types";
+import type { Maison, PointDeVue } from "@/lib/maison/types";
 
 declare global {
   interface Window {
@@ -13,15 +13,16 @@ declare global {
   }
 }
 
-function trouverVue(id: string | null): PointDeVue | undefined {
+function trouverVue(maison: Maison, id: string | null): PointDeVue | undefined {
   if (!id) return undefined;
   for (const p of maison.pieces) for (const v of p.vues ?? []) if (v.id === id) return v;
   return undefined;
 }
 
 /**
- * Visite libre de la maison décrite dans content/maison/plan.ts.
- * - ?vue=<id> fige la caméra sur le point de vue d'une photo ;
+ * Visite libre d'une maison de content/maison/.
+ * - ?m=<id> choisit le modèle (sans ce paramètre : liste des modèles) ;
+ * - &vue=<id> fige la caméra sur le point de vue d'une photo ;
  * - &capture coupe la boucle de rendu (captures automatisées).
  */
 export default function MaisonViewer() {
@@ -30,11 +31,16 @@ export default function MaisonViewer() {
   const [verrou, setVerrou] = useState(false);
   const [pret, setPret] = useState(false);
   const [vue, setVue] = useState<PointDeVue | undefined>();
+  // Composant chargé sans rendu serveur : window est disponible dès le départ.
+  const [maison] = useState<Maison | null>(() => {
+    const id = new URLSearchParams(window.location.search).get("m");
+    return id && maisons[id] ? maisons[id] : null;
+  });
 
   useEffect(() => {
-    if (!canvas.current) return;
+    if (!canvas.current || !maison) return;
     const params = new URLSearchParams(window.location.search);
-    const v = trouverVue(params.get("vue"));
+    const v = trouverVue(maison, params.get("vue"));
     const capture = params.has("capture");
     setVue(v);
     const m = new MoteurMaison(canvas.current, maison, {
@@ -59,9 +65,26 @@ export default function MaisonViewer() {
       moteur.current = null;
       delete window.__maison;
     };
-  }, []);
+  }, [maison]);
 
   const avance = (v: number) => () => moteur.current?.setAvance(v);
+
+  if (maison === null) {
+    return (
+      <div className="fixed inset-0 overflow-auto bg-ink px-6 py-16 text-bone">
+        <h1 className="text-2xl font-medium">Maisons 3D</h1>
+        <ul className="mt-6 space-y-3">
+          {Object.entries(maisons).map(([id, m]) => (
+            <li key={id}>
+              <a className="underline underline-offset-4" href={`/maison?m=${id}`}>
+                {m.nom}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 bg-ink text-bone">

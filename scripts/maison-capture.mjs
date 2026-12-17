@@ -1,10 +1,10 @@
 /**
  * Captures pour l'agent critique : pour chaque point de vue déclaré dans
- * content/maison/plan.ts, rend la maison depuis la position de la photo et
+ * content/maison/<id>.ts, rend la maison depuis la position de la photo et
  * produit une planche « photo | rendu » dans maison-captures/.
  *
  * Usage : npm run dev, puis
- *   node scripts/maison-capture.mjs [http://localhost:3000] [idVue …]
+ *   node scripts/maison-capture.mjs <idModele> [http://localhost:3000] [idVue …]
  * Sans point de vue déclaré, capture la vue de départ (depart.png).
  */
 import { mkdir } from "node:fs/promises";
@@ -16,9 +16,11 @@ import sharp from "sharp";
 // ou une installation globale suffit (require suit NODE_PATH, import non).
 const { chromium } = createRequire(import.meta.url)("playwright");
 
-const base = process.argv[2] ?? "http://localhost:3000";
-const filtre = new Set(process.argv.slice(3));
-const sortie = path.resolve("maison-captures");
+const modele = process.argv[2];
+if (!modele) throw new Error("Usage : node scripts/maison-capture.mjs <idModele> [url] [idVue …]");
+const base = process.argv[3] ?? "http://localhost:3000";
+const filtre = new Set(process.argv.slice(4));
+const sortie = path.resolve("maison-captures", modele);
 await mkdir(sortie, { recursive: true });
 
 const browser = await chromium.launch({
@@ -28,7 +30,7 @@ const browser = await chromium.launch({
 async function capturer(query, largeur, hauteur, fichier) {
   const page = await browser.newPage({ viewport: { width: largeur, height: hauteur } });
   page.on("console", (m) => m.type() === "error" && console.error("  [page]", m.text()));
-  await page.goto(`${base}/maison?capture${query}`);
+  await page.goto(`${base}/maison?m=${modele}&capture${query}`);
   await page.waitForFunction(() => window.__maison?.pret, null, { timeout: 120_000 });
   await page.evaluate(() => window.__maison.rendre());
   const vues = await page.evaluate(() => window.__maison.vues);

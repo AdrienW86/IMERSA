@@ -1,6 +1,7 @@
 # Maison 3D depuis un plan et des photos
 
-Page `/maison` : une maison décrite en données (`content/maison/plan.ts`),
+Page `/maison?m=<id>` : une maison décrite en données (`content/maison/<id>.ts`,
+enregistrée dans `content/maison/index.ts`),
 construite en Three.js et parcourue à la première personne (souris + Z Q S D,
 tactile sur mobile), avec collisions contre les murs et le mobilier.
 
@@ -9,10 +10,10 @@ tactile sur mobile), avec collisions contre les murs et le mobilier.
 | Fichier | Rôle |
 | --- | --- |
 | `lib/maison/types.ts` | Format de description (repère, unités, champs). |
-| `content/maison/plan.ts` | La maison : murs, ouvertures, pièces, matériaux, meubles, lumières, points de vue des photos, sections. |
+| `content/maison/<id>.ts` | La maison : murs, ouvertures, pièces, matériaux, meubles, lumières, points de vue des photos, sections. |
 | `lib/maison/build.ts` | Construction de la scène et des obstacles à partir des données. |
 | `lib/maison/engine.ts` | Rendu, lumière du jour, déplacement et collisions. |
-| `public/maison/photos/` | Photos de référence (une par point de vue). |
+| `public/maison/<id>/photos/` | Photos de référence (une par point de vue). |
 | `scripts/maison-capture.mjs` | Planches « photo / rendu » pour l'agent critique. |
 
 Toutes les cotes sont en mètres et viennent du plan. Une valeur qui n'y figure
@@ -25,7 +26,7 @@ La maison est découpée en **sections** (`maison.sections`), par exemple
 « séjour + cuisine », « nuit », « salles d'eau ». Chaque section a :
 
 - un **agent de conception** qui ne modifie que les pièces et murs de sa
-  section dans `plan.ts` ;
+  section dans le fichier du modèle ;
 - un **agent critique indépendant** qui ne voit que les planches de
   comparaison et les photos, jamais le raisonnement du concepteur.
 
@@ -38,8 +39,8 @@ Un tour de cycle pour une section :
    parquet, hauteur du plan de travail) en branches de fichier ou blocs
    alternatifs.
 3. **Captures.** `npm run dev`, puis
-   `node scripts/maison-capture.mjs http://localhost:3000 <idVue…>` produit
-   `maison-captures/<idVue>-comparaison.png` (photo à gauche, rendu à droite).
+   `node scripts/maison-capture.mjs <idModele> http://localhost:3000 <idVue…>`
+   produit `maison-captures/<idModele>/<idVue>-comparaison.png` (photo à gauche, rendu à droite).
 4. **Critique.** Le critique note chaque variante sur 10 selon cinq critères
    (géométrie et proportions, matériaux et couleurs, mobilier et placement,
    lumière, détails), **choisit la meilleure**, et rend :

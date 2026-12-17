@@ -7,7 +7,7 @@ import type { Maison } from "@/lib/maison/types";
  * (4 × 5 m, une porte, une fenêtre) sert uniquement à vérifier le moteur :
  * déplacement, collisions, éclairage. Aucune de ces cotes ne vient du plan.
  */
-export const maison: Maison = {
+export const essai: Maison = {
   nom: "Pièce d’essai (en attente du plan)",
   source: "aucun plan fourni — valeurs de démonstration",
   hauteurSousPlafond: 2.5,
