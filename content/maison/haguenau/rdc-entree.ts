@@ -33,9 +33,12 @@ const entree: Piece = {
     meuble("placard", "Placard", [4.98, 3.935], [boite([0.9, 2.51, 0.43], "blanc", [0, 1.255, 0]), boite([0.01, 2.04, 0.4], "porte-blanche", [-0.455, 1.02, 0])], { estime: true }),
     // Poêle à granulés noir, contre le placard, conduit vers le plafond.
     meuble("poele", "Poêle à granulés", [4.24, 3.98], [
-      boite([0.46, 0.98, 0.48], "noir-mat", [0, 0.49, 0]),
-      boite([0.3, 0.32, 0.01], "verre-noir", [0, 0.6, 0.245]),
-      { forme: "cylindre", rayon: 0.05, hauteur: 1.5, materiau: "noir-mat", decalage: [0, 1.75, -0.1] },
+      boite([0.46, 0.98, 0.48], "anthracite", [0, 0.49, 0]),
+      boite([0.44, 0.96, 0.01], "noir-mat", [0, 0.49, 0.242]),
+      boite([0.3, 0.32, 0.01], "verre-noir", [0, 0.6, 0.25]),
+      // Conduit vertical puis coudé vers la poutre.
+      { forme: "cylindre", rayon: 0.05, hauteur: 1.15, materiau: "noir-mat", decalage: [0, 1.55, -0.1] },
+      { forme: "cylindre", rayon: 0.05, hauteur: 0.5, materiau: "noir-mat", decalage: [0.17, 2.27, -0.1], rotation: [0, 0, 45] },
     ], { rotation: 90 }),
     // Porte d'entrée blanche (fermée) dans le pan coupé.
     meuble("porte-entree", "Porte d'entrée", [3.48, 8.06], [
@@ -43,7 +46,10 @@ const entree: Piece = {
       boite([0.03, 0.3, 0.03], "inox", [0.33, 1.05, 0.05]),
     ], { rotation: -45 }),
     // Miroir étroit et tableau de clés au mur de l'entrée.
-    meuble("miroir-entree", "Miroir étroit", [4.5, 5.6], [boite([0.02, 0.9, 0.3], "miroir", [0, 1.45, 0])], { bloquant: false }),
+    meuble("miroir-entree", "Miroir étroit", [4.5, 5.6], [
+      boite([0.025, 0.95, 0.32], "noir-mat", [0.005, 1.45, 0]),
+      boite([0.02, 0.9, 0.27], "miroir", [-0.005, 1.45, 0]),
+    ], { bloquant: false }),
     vantail("vantail-wc", 4.62, 4.59, 90),
   ],
   lumieres: [{ type: "plafonnier", position: [3.8, 2.3, 5.8], intensite: 0.4, portee: 5 }],
@@ -63,19 +69,23 @@ const wc: Piece = {
   sansPlafond: true,
   meubles: [
     meuble("cuvette-wc", "WC suspendu", [5.04, 6.18], [
-      boite([0.5, 1.0, 0.14], "blanc", [0, 0.5, 0.12]),
-      boite([0.22, 0.16, 0.01], "blanc-ceramique", [0, 0.88, 0.045]),
-      { forme: "sphere", rayon: 0.2, materiau: "blanc-ceramique", decalage: [0, 0.38, -0.12], etirement: [0.9, 0.45, 1.3] },
+      boite([0.9, 1.38, 0.14], "blanc", [0, 0.69, 0.12]),
+      boite([0.18, 0.22, 0.01], "blanc-ceramique", [0, 1.0, 0.045]),
+      { forme: "sphere", rayon: 0.2, materiau: "blanc-ceramique", decalage: [0, 0.35, -0.12], etirement: [0.85, 0.6, 1.35] },
     ]),
     meuble("lave-mains", "Lave-mains", [5.38, 5.55], [
       boite([0.22, 0.6, 0.4], "blanc", [0, 0.5, 0]),
       boite([0.24, 0.08, 0.42], "blanc-ceramique", [0, 0.84, 0]),
-      { forme: "cylindre", rayon: 0.01, hauteur: 0.15, materiau: "chrome", decalage: [0.03, 0.95, -0.12] },
+      { forme: "cylindre", rayon: 0.012, hauteur: 0.08, materiau: "chrome", decalage: [0.05, 0.92, -0.1] },
+      boite([0.02, 0.45, 0.4], "miroir", [0.1, 1.5, 0]),
     ]),
-    meuble("applique-wc", "Applique", [4.6, 5.9], [{ forme: "sphere", rayon: 0.08, materiau: "ampoule", decalage: [0.03, 1.85, 0], etirement: [0.4, 1, 1] }], { bloquant: false }),
+    meuble("applique-wc", "Applique", [4.62, 5.15], [
+      boite([0.06, 0.06, 0.06], "bois-clair", [0.03, 2.05, 0]),
+      { forme: "cylindre", rayon: 0.07, hauteur: 0.12, materiau: "ampoule", decalage: [0.1, 2.05, 0], rotation: [0, 0, 90] },
+    ], { bloquant: false }),
   ],
-  lumieres: [{ type: "lampe", position: [4.75, 1.8, 5.9], intensite: 0.25, portee: 3 }],
-  vues: [{ id: "wc-rdc", photo: ph("wc-rdc"), position: [5.0, 1.6, 4.55], cible: [5.04, 0.7, 6.44], fov: 72 }],
+  lumieres: [{ type: "lampe", position: [4.75, 2.0, 5.2], intensite: 0.35, portee: 3 }],
+  vues: [{ id: "wc-rdc", photo: ph("wc-rdc"), position: [5.08, 1.35, 4.75], cible: [4.98, 0.95, 6.44], fov: 68 }],
 };
 
 const cageEscalier: Piece = {

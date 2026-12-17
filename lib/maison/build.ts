@@ -478,7 +478,8 @@ export function construireMaison(m: Maison): MaisonConstruite {
       const mat = materiau(e.materiauDessous).clone();
       mat.side = THREE.DoubleSide;
       const pas = Math.max(8, Math.ceil(L / 0.15));
-      const sous = (s: number) => Math.max(0, (s / L) * (a1 - a0 - r) - 0.22 + r);
+      // Sous la ligne des nez de marche, plus bas que l'arête inférieure des marches.
+      const sous = (s: number) => Math.max(0, (s / L) * (a1 - a0 - r) - 0.12);
       for (let k = 0; k < pas; k++) {
         const sa = (k / pas) * L;
         const sb = ((k + 1) / pas) * L;

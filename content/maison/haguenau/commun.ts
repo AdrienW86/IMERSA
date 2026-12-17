@@ -172,7 +172,10 @@ export const mursRdc: Mur[] = [
   mur([5.59, 3.72], [5.59, 8.6], 0.2, ["beton", "blanc"], { ouvertures: [porte(0.48)] }),
   // WC sous l'escalier : cloisons de 7 coupées sous la paillasse.
   mur([4.555, 4.96], [5.49, 4.96], CL, ["blanc", "blanc"], { ouvertures: [porte(0.1, 0.73, 2.0)], hauteur: 2.3 }),
-  mur([4.555, 4.96], [4.555, 6.51], CL, ["blanc", "blanc"]),
+  // Muret côté entrée : son arase suit la volée (garde-corps au-dessus).
+  mur([4.555, 4.96], [4.555, 5.5], CL, ["blanc", "blanc"], { hauteur: 2.3 }),
+  mur([4.555, 5.5], [4.555, 6.0], CL, ["blanc", "blanc"], { hauteur: 1.95 }),
+  mur([4.555, 6.0], [4.555, 6.51], CL, ["blanc", "blanc"], { hauteur: 1.6 }),
   mur([4.59, 6.475], [5.49, 6.475], CL, ["blanc", "blanc"], { hauteur: 1.38 }),
 ];
 
@@ -216,7 +219,7 @@ export const escalier: Escalier = {
   materiauMarche: "laque-blanc",
   materiauContremarche: "laque-blanc",
   materiauDessous: "blanc",
-  gardeCorps: [{ cote: "gauche", depuis: 0.35, jusqua: 2.2, materiau: "laque-blanc" }],
+  gardeCorps: [{ cote: "gauche", depuis: 0.35, jusqua: 3.75, materiau: "laque-blanc" }],
   estime: true,
 };
 
@@ -281,6 +284,7 @@ export const surfaces: Surface[] = [
   ...velux("velux-chambre-3", 7.2, "sud"),
   // Joues de la cage d'escalier sous le toit du garage, et rives du plancher.
   { id: "tremie-nez", niveau: "etage", materiau: "blanc", doubleFace: true, points: [[4.6, -0.26, 4.64], [5.5, -0.26, 4.64], [5.5, 0, 4.64], [4.6, 0, 4.64]] },
+  { id: "tremie-ouest-0", niveau: "etage", materiau: "blanc", doubleFace: true, points: [[4.555, -0.26, 4.96], [4.555, -0.26, 6.51], [4.555, 0, 6.51], [4.555, 0, 4.96]] },
   { id: "tremie-ouest-1", niveau: "etage", materiau: "blanc", doubleFace: true, points: [[4.59, -0.26, 6.51], [4.59, -0.26, 7.3], [4.59, 0, 7.3], [4.59, 0, 6.51]] },
   { id: "tremie-ouest-2", niveau: "etage", materiau: "blanc", doubleFace: true, points: [[4.59, -0.26, 7.3], [4.59, -0.26, 8.6], [4.59, hSud(8.6), 8.6], [4.59, hSud(7.3), 7.3]] },
   { id: "tremie-est", niveau: "etage", materiau: "blanc", doubleFace: true, points: [[5.5, 0, 7.3], [5.5, 0, 8.46], [5.5, hSud(7.3), 7.3]] },
