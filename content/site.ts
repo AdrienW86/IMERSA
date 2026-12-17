@@ -11,6 +11,7 @@ export const navigation = [
   { label: "Technologie", href: "/#technologie" },
   { label: "Fonctionnement", href: "/#fonctionnement" },
   { label: "Contact", href: "/#contact" },
+  { label: "Espace agence", href: "/espace" },
 ] as const;
 
 export const technology = {
