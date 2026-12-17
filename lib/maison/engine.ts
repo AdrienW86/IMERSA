@@ -75,7 +75,7 @@ export class MoteurMaison {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.4;
 
-    this.scene.add(new THREE.HemisphereLight("#eef3ff", "#b3a690", 0.5));
+    this.scene.add(new THREE.HemisphereLight("#eef3ff", "#e6dfd3", 0.6));
     const s = maison.soleil;
     if (s) {
       const soleil = new THREE.DirectionalLight("#fff4e0", s.intensite);
