@@ -44,3 +44,6 @@ next-env.d.ts
 .yarn/*
 .pnpm-debug.log*
 /.cache
+
+# captures de comparaison maison 3D / photos
+/maison-captures/
