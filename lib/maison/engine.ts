@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { construireMaison, type Obstacle, type ZoneEscalier } from "./build";
+import { creerProjection, type Projection } from "./projection";
 import type { Maison, PointDeVue } from "./types";
 
 const HAUTEUR_YEUX = 1.62;
@@ -13,6 +14,8 @@ export interface OptionsMoteur {
   vue?: PointDeVue;
   /** Pas de boucle d'animation : une image par appel à `rendre()`. */
   capture?: boolean;
+  /** Projette les vraies photos sur le modèle (par défaut : oui). */
+  photos?: boolean;
   onPret?: () => void;
   onVerrou?: (verrouille: boolean) => void;
 }
@@ -57,9 +60,13 @@ export class MoteurMaison {
   private vit = new THREE.Vector2();
   /** Regard visé ; la caméra le rejoint en douceur. */
   private capVise = 0;
+  private derniereImage = 0;
+  /** Moteur arrêté (React peut en créer un second sur le même canvas). */
+  private detruit = false;
   private tangageVise = 0;
   private dernierInstant = 0;
   private mobile = false;
+  private projection: Projection | null = null;
   private dernierEtat = "";
   /** Force une image (textures chargées, redimensionnement). */
   private redessiner = true;
@@ -128,7 +135,15 @@ export class MoteurMaison {
     const nDepart = maison.niveaux?.find((n) => n.id === maison.depart.niveau);
     this.y = this.yVu = nDepart?.altitude ?? 0;
     pret
-      .then(() => {
+      .then(async () => {
+        if (this.detruit) return;
+        if (opts.photos !== false) await this.preparerPhotos();
+        // Compile tous les shaders avant la première image : sinon certains
+        // objets (des murs entiers) manquent tant qu'on ne bouge pas.
+        await this.renderer.compileAsync(this.scene, this.camera).catch(() => {});
+        // Un moteur détruit entre-temps ne doit plus toucher au contexte WebGL
+        // partagé : il fausserait l'état du moteur qui l'a remplacé.
+        if (this.detruit) return;
         this.renderer.shadowMap.needsUpdate = true;
         this.redessiner = true;
         opts.onPret?.();
@@ -210,6 +225,30 @@ export class MoteurMaison {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
     });
+  }
+
+  private async preparerPhotos() {
+    const vues = this.maison.pieces.flatMap((p) => p.vues ?? []);
+    try {
+      this.projection = await creerProjection(this.renderer, vues);
+    } catch (e) {
+      console.error("[maison] photos", e);
+      return;
+    }
+    if (!this.projection || this.detruit) return;
+    this.scene.updateMatrixWorld(true);
+    this.projection.appliquer(this.scene);
+    this.projection.calculerDistances(this.scene);
+  }
+
+  /** Bascule entre photos projetées et maquette seule. */
+  setPhotos(actif: boolean) {
+    this.projection?.setForce(actif ? 1 : 0);
+    this.redessiner = true;
+  }
+
+  get aDesPhotos() {
+    return this.projection !== null;
   }
 
   /** Avance tactile pilotée par un bouton de l'interface (-1, 0 ou 1). */
@@ -327,8 +366,12 @@ export class MoteurMaison {
     this.deplacer(dt);
     // Rien n'a bougé : on garde l'image (économise batterie et chauffe sur mobile).
     const etat = `${this.pos.x.toFixed(4)},${this.pos.y.toFixed(4)},${this.yVu.toFixed(4)},${this.cap.toFixed(5)},${this.tangage.toFixed(5)}`;
-    if (etat === this.dernierEtat && !this.renderer.shadowMap.needsUpdate && !this.redessiner) return;
+    // On redessine quand même deux fois par seconde : une texture ou un
+    // shader qui arrive en retard finit ainsi toujours par s'afficher.
+    const immobile = etat === this.dernierEtat && now - this.derniereImage < 500;
+    if (immobile && !this.renderer.shadowMap.needsUpdate && !this.redessiner) return;
     this.dernierEtat = etat;
+    this.derniereImage = now;
     this.redessiner = false;
     this.placerCamera();
     this.renderer.render(this.scene, this.camera);
@@ -336,6 +379,7 @@ export class MoteurMaison {
 
   /** Rendu d'une seule image (mode capture). */
   rendre() {
+    if (this.detruit) return;
     this.placerCamera();
     this.renderer.render(this.scene, this.camera);
   }
@@ -354,6 +398,7 @@ export class MoteurMaison {
   }
 
   detruire() {
+    this.detruit = true;
     cancelAnimationFrame(this.raf);
     this.nettoyages.forEach((f) => f());
     this.renderer.dispose();

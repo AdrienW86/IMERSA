@@ -221,7 +221,13 @@ export function construireMaison(m: Maison): MaisonConstruite {
     roughness: 0.05,
     transmission: 0.9,
     transparent: true,
-    opacity: 0.25,
+    opacity: 0.1,
+  });
+  const fondExterieur = new THREE.MeshStandardMaterial({
+    color: "#cfd9e2",
+    emissive: new THREE.Color("#cfd9e2"),
+    emissiveIntensity: 0.9,
+    roughness: 1,
   });
 
   /** Cadre et montants d'une fenêtre, dans le repère du vitrage `g`. */
@@ -297,6 +303,22 @@ export function construireMaison(m: Maison): MaisonConstruite {
         g.rotation.y = angle;
         parent.add(g);
         construireCadre(o.largeur, o.hauteur, o.vantaux ?? Math.max(1, Math.round(o.largeur / 0.7)), o.cadre, g);
+        // Toile de fond à l'extérieur : elle reçoit la vue par la fenêtre
+        // quand les photos sont projetées (sinon, un ciel uni).
+        const cote = mur.faceGauche === "exterieur" ? -1 : mur.faceDroite === "exterieur" ? 1 : 0;
+        if (cote) {
+          const fond = new THREE.Mesh(new THREE.PlaneGeometry(o.largeur + 4, o.hauteur + 3), fondExterieur);
+          const recul = 2.5;
+          // Normale droite du segment : (-uz, ux).
+          fond.position.set(
+            mur.a[0] + ux * s + -uz * cote * recul,
+            bas + o.hauteur / 2,
+            mur.a[1] + uz * s + ux * cote * recul,
+          );
+          fond.rotation.y = angle + (cote > 0 ? Math.PI : 0);
+          fond.name = "fond-fenetre";
+          racine.add(fond);
+        }
       }
       // On ne traverse que les portes et passages.
       obstacle(curseur, o.type === "porte" || o.type === "passage" ? s0 : s1);
