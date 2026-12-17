@@ -7,20 +7,26 @@ import { boite, meuble, ph, vantail } from "./commun";
  * douche à l'italienne, double vasque. Carrelage imitation bois foncé.
  */
 
-export const materiaux: Record<string, Materiau> = {};
+export const materiaux: Record<string, Materiau> = {
+  "sdb-miroir": { couleur: "#cfd8dc", rugosite: 0.25, metal: 0 },
+  "sdb-boite-verte": { couleur: "#7d9a6a", rugosite: 0.7 },
+};
 
 const N = "etage";
 
-/** Meuble vasque suspendu en noyer, plan blanc, miroir armoire au-dessus. */
+/** Meuble vasque suspendu en noyer, plan blanc à 0,88 m, armoire miroir au-dessus. */
 function vasque(id: string, x: number) {
   return meuble(id, "Meuble vasque", [x, 2.5], [
-    boite([0.7, 0.42, 0.46], "noyer", [0, 0.76, 0]),
-    boite([0.72, 0.05, 0.48], "blanc-ceramique", [0, 1.0, 0]),
-    boite([0.42, 0.012, 0.3], "blanc", [0, 1.026, -0.02]),
-    { forme: "cylindre", rayon: 0.012, hauteur: 0.18, materiau: "chrome", decalage: [0, 1.11, 0.15] },
-    boite([0.66, 0.55, 0.12], "miroir", [0, 1.62, 0.17]),
+    boite([0.78, 0.42, 0.46], "noyer", [0, 0.62, 0]),
+    boite([0.8, 0.06, 0.5], "blanc-ceramique", [0, 0.85, -0.01]),
+    boite([0.5, 0.012, 0.3], "blanc", [0, 0.884, -0.03]),
+    { forme: "cylindre", rayon: 0.012, hauteur: 0.18, materiau: "chrome", decalage: [0, 0.97, 0.14] },
+    boite([0.84, 0.58, 0.14], "sdb-miroir", [0, 1.46, 0.17]),
   ]);
 }
+
+/** Barres du sèche-serviettes (4 groupes, 11 barres de 0,62 à 2,0 m). */
+const barres = [0.62, 0.7, 0.78, 1.0, 1.08, 1.16, 1.38, 1.46, 1.76, 1.84, 1.92];
 
 const sdb: Piece = {
   id: "sdb",
@@ -35,26 +41,33 @@ const sdb: Piece = {
   sol: "bois-fonce",
   plafond: "plafond",
   meubles: [
-    // Baignoire 170 × 75 habillée de carrelage bois, sous la fenêtre de toit.
-    meuble("baignoire", "Baignoire", [5.8, 0.72], [
-      boite([1.7, 0.56, 0.76], "bois-fonce", [0, 0.28, 0]),
-      boite([1.56, 0.02, 0.62], "blanc-ceramique", [0, 0.565, 0]),
-      boite([1.7, 0.78, 0.012], "bois-fonce", [0, 0.95, -0.375]),
-      boite([0.04, 0.14, 0.04], "chrome", [0.15, 0.85, -0.34]),
-      boite([0.42, 0.02, 0.18], "bambou", [-0.2, 0.585, 0]),
+    // Baignoire 160 × 70 habillée de carrelage bois (x 5,0 → 6,9), tablette carrelée au bout est.
+    meuble("baignoire", "Baignoire", [5.82, 0.72], [
+      boite([1.9, 0.56, 0.76], "bois-fonce", [0.13, 0.28, 0]),
+      boite([1.6, 0.03, 0.72], "blanc-ceramique", [0, 0.575, 0]),
+      boite([1.42, 0.012, 0.52], "blanc", [0, 0.592, 0]),
+      boite([1.9, 0.78, 0.012], "bois-fonce", [0.13, 0.95, -0.375]),
+      boite([0.04, 0.14, 0.04], "chrome", [0.0, 0.85, -0.34]),
+      boite([0.42, 0.02, 0.18], "bambou", [-0.2, 0.6, 0]),
     ]),
-    // Muret carrelé entre la baignoire et le WC.
-    meuble("muret-bain", "Muret carrelé", [6.71, 0.85], [boite([0.12, 1.75, 1.0], "bois-fonce", [0, 0.875, 0])]),
-    // WC suspendu sur bâti, plaque de commande blanche.
-    meuble("wc-etage", "WC suspendu", [7.25, 0.5], [
-      boite([0.55, 1.05, 0.22], "blanc", [0, 0.525, -0.05]),
-      boite([0.22, 0.15, 0.01], "blanc-ceramique", [0, 0.9, 0.065]),
-      { forme: "sphere", rayon: 0.2, materiau: "blanc-ceramique", decalage: [0, 0.38, 0.28], etirement: [0.9, 0.45, 1.3] },
+    // Muret carrelé au bout de la baignoire, haut chanfreiné (z 0,34 → 1,12).
+    meuble("muret-bain", "Muret carrelé", [7.0, 0.73], [
+      boite([0.12, 1.62, 0.78], "bois-fonce", [0, 0.81, 0]),
+      boite([0.12, 0.13, 0.65], "bois-fonce", [0, 1.685, -0.065]),
+      { ...boite([0.12, 0.184, 0.184], "bois-fonce", [0, 1.62, 0.26]), rotation: [45, 0, 0] },
     ]),
-    // Sèche-serviettes blanc sur le pignon.
-    meuble("seche-serviettes", "Sèche-serviettes", [8.62, 1.3], [
-      ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => boite([0.04, 0.07, 0.5], "laque-blanc", [0, 0.5 + i * 0.13, 0])),
-      boite([0.08, 0.16, 0.3], "laque-blanc", [-0.02, 0.32, 0]),
+    // WC suspendu devant un coffrage blanc côté nord (x 7,06 → 8,66), tourné vers le sud.
+    meuble("wc-etage", "WC suspendu", [8.05, 0.55], [
+      boite([1.6, 1.62, 0.26], "blanc", [-0.19, 0.81, -0.08]),
+      boite([0.22, 0.15, 0.01], "blanc-ceramique", [0, 1.0, 0.055]),
+      { forme: "sphere", rayon: 0.2, materiau: "blanc-ceramique", decalage: [0, 0.38, 0.3], etirement: [0.9, 0.45, 1.3] },
+      { forme: "cylindre", rayon: 0.05, hauteur: 0.1, materiau: "blanc", decalage: [-0.3, 0.75, 0.1], rotation: [0, 0, 90] },
+    ]),
+    // Sèche-serviettes blanc sur le pignon, à droite du WC (0,55 → 2,05 m).
+    meuble("seche-serviettes", "Sèche-serviettes", [8.62, 1.28], [
+      ...barres.map((h) => boite([0.04, 0.06, 0.5], "laque-blanc", [0, h, 0])),
+      boite([0.03, 1.45, 0.03], "laque-blanc", [-0.005, 1.3, -0.24]),
+      boite([0.08, 0.12, 0.34], "laque-blanc", [-0.02, 0.52, 0.04]),
     ]),
     // Douche à l'italienne 90 × 90 : receveur extra-plat, paroi fixe, faïence bois.
     meuble("douche", "Douche", [8.21, 2.29], [
@@ -65,26 +78,32 @@ const sdb: Piece = {
       { forme: "cylindre", rayon: 0.012, hauteur: 1.1, materiau: "chrome", decalage: [0.42, 1.35, 0.1] },
       { forme: "cylindre", rayon: 0.05, hauteur: 0.02, materiau: "chrome", decalage: [0.38, 1.9, 0.1] },
     ], { bloquant: false }),
-    vasque("vasque-1", 6.12),
-    vasque("vasque-2", 6.86),
-    // Échelle porte-serviettes en bambou et tabouret.
-    meuble("echelle-bambou", "Échelle en bambou", [4.85, 1.0], [
-      boite([0.03, 1.6, 0.03], "bambou", [0, 0.8, -0.2]),
-      boite([0.03, 1.6, 0.03], "bambou", [0, 0.8, 0.2]),
-      ...[0, 1, 2, 3].map((i) => boite([0.02, 0.02, 0.4], "bambou", [0, 0.4 + i * 0.35, 0])),
-      boite([0.32, 0.45, 0.32], "bambou", [0.14, 0.225, 0]),
+    vasque("vasque-1", 6.42),
+    vasque("vasque-2", 7.32),
+    // Chaise porte-serviettes en bambou (dossier-échelle au nord, assise vers le sud), panier dessus.
+    meuble("echelle-bambou", "Chaise porte-serviettes", [4.79, 0.8], [
+      boite([0.03, 1.4, 0.03], "bambou", [-0.17, 0.7, -0.22]),
+      boite([0.03, 1.4, 0.03], "bambou", [0.17, 0.7, -0.22]),
+      ...[0.85, 1.08, 1.32].map((h) => boite([0.34, 0.025, 0.02], "bambou", [0, h, -0.22])),
+      boite([0.03, 0.45, 0.03], "bambou", [-0.17, 0.225, 0.22]),
+      boite([0.03, 0.45, 0.03], "bambou", [0.17, 0.225, 0.22]),
+      boite([0.37, 0.025, 0.47], "bambou", [0, 0.45, 0]),
+      boite([0.34, 0.015, 0.44], "bambou", [0, 0.1, 0]),
+      boite([0.32, 0.22, 0.26], "bambou", [0, 0.575, 0.02]),
+      boite([0.3, 0.16, 0.3], "sdb-boite-verte", [0, 0.19, 0.02]),
     ]),
-    // Tapis de bain en bambou.
-    meuble("tapis-bain", "Tapis en bambou", [6.5, 2.0], [boite([0.5, 0.01, 0.8], "bambou", [0, 0.005, 0])], { bloquant: false }),
+    // Deux tapis en bambou devant les vasques.
+    meuble("tapis-bain", "Tapis en bambou", [6.42, 2.0], [boite([0.75, 0.01, 0.5], "bambou", [0, 0.005, 0])], { bloquant: false }),
+    meuble("tapis-bain-2", "Tapis en bambou", [7.32, 1.95], [boite([0.75, 0.01, 0.5], "bambou", [0, 0.005, 0])], { bloquant: false }),
     vantail("vantail-sdb", 4.67, 2.37, 90),
   ],
   lumieres: [{ type: "plafonnier", position: [6.6, 2.4, 1.9], intensite: 0.45, portee: 5 }],
   vues: [
-    { id: "sdb-baignoire", photo: ph("sdb-baignoire"), position: [5.8, 4.25, 2.55], cible: [5.8, 3.5, 0.3], fov: 62 },
-    { id: "sdb-baignoire-2", photo: ph("sdb-baignoire-2"), position: [5.0, 4.3, 2.5], cible: [6.4, 3.4, 0.4], fov: 62 },
-    { id: "sdb-baignoire-wc", photo: ph("sdb-baignoire-wc"), position: [6.0, 4.2, 2.3], cible: [7.6, 3.6, 0.6], fov: 64 },
-    { id: "sdb-vasques", photo: ph("sdb-vasques"), position: [8.2, 4.3, 1.0], cible: [6.4, 3.9, 2.74], fov: 62 },
-    { id: "sdb-douche-vasques", photo: ph("sdb-douche-vasques"), position: [5.6, 4.4, 0.9], cible: [7.6, 3.6, 2.74], fov: 68 },
+    { id: "sdb-baignoire", photo: ph("sdb-baignoire"), position: [6.5, 4.1, 2.4], cible: [5.4, 3.75, 0.7], fov: 66 },
+    { id: "sdb-baignoire-2", photo: ph("sdb-baignoire-2"), position: [4.75, 3.9, 2.2], cible: [5.5, 3.49, 0.43], fov: 76 },
+    { id: "sdb-baignoire-wc", photo: ph("sdb-baignoire-wc"), position: [4.75, 4.5, 2.55], cible: [6.47, 4.09, 1.75], fov: 42 },
+    { id: "sdb-vasques", photo: ph("sdb-vasques"), position: [8.2, 4.3, 1.0], cible: [6.64, 3.6, 2.99], fov: 62 },
+    { id: "sdb-douche-vasques", photo: ph("sdb-douche-vasques"), position: [6.2, 4.3, 1.45], cible: [8.0, 3.3, 2.6], fov: 70 },
   ],
 };
 
