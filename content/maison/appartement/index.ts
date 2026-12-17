@@ -1,5 +1,5 @@
 import type { Maison } from "@/lib/maison/types";
-import { materiaux, murs } from "./commun";
+import { materiaux, murs, translater } from "./commun";
 import * as circulations from "./circulations";
 import * as eau from "./eau";
 import * as jour from "./jour";
@@ -21,7 +21,13 @@ export const appartement: Maison = {
     ...Object.values(sections).map((s) => s.materiaux),
   ),
   murs,
-  pieces: Object.values(sections).flatMap((s) => s.pieces),
+  pieces: [
+    ...jour.pieces,
+    // Recalée sur l'ancien plan : le hall a été décalé d'un bloc au sud du séjour.
+    ...translater(circulations.pieces, -0.43, 2.95),
+    ...nuit.pieces,
+    ...eau.pieces,
+  ],
   sections: [
     { id: "jour", nom: "Séjour et cuisine", pieces: ["sejour"] },
     {
@@ -33,5 +39,5 @@ export const appartement: Maison = {
     { id: "eau", nom: "Salle d’eau et WC", pieces: ["salle-eau", "wc"] },
   ],
   depart: { position: [3.0, 4.2], cap: 0 },
-  soleil: { azimut: 330, elevation: 48, intensite: 4 },
+  soleil: { azimut: 30, elevation: 40, intensite: 4 },
 };

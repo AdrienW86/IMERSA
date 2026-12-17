@@ -51,8 +51,18 @@ export class MoteurMaison {
   private cap = 0; // radians, 0 = regarde vers le haut du plan (-z)
   private tangage = 0;
   private touches = new Set<string>();
-  private avanceTactile = 0;
-  private horloge = new THREE.Clock();
+  /** Commande analogique (joystick tactile) : avance et pas latéral, -1..1. */
+  private joy = { av: 0, lat: 0 };
+  /** Vitesse courante au sol (m/s), lissée pour des départs et arrêts doux. */
+  private vit = new THREE.Vector2();
+  /** Regard visé ; la caméra le rejoint en douceur. */
+  private capVise = 0;
+  private tangageVise = 0;
+  private dernierInstant = 0;
+  private mobile = false;
+  private dernierEtat = "";
+  /** Force une image (textures chargées, redimensionnement). */
+  private redessiner = true;
   private raf = 0;
   private nettoyages: Array<() => void> = [];
 
@@ -66,11 +76,17 @@ export class MoteurMaison {
       antialias: true,
       preserveDrawingBuffer: !!opts.capture,
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.mobile = window.matchMedia("(pointer: coarse)").matches;
+    // Sur téléphone, la résolution native coûte trop cher pour peu de gain.
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.mobile ? 1.25 : 1.75));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.1;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    // La scène est statique : les ombres sont calculées une fois (et quand
+    // les modèles ont fini de charger), pas à chaque image.
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
 
     this.camera = new THREE.PerspectiveCamera(opts.vue?.fov ?? 70, 1, 0.05, 200);
     this.scene.background = new THREE.Color(maison.ciel ?? "#cfd9e2");
@@ -80,7 +96,7 @@ export class MoteurMaison {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.scene.environmentIntensity = 0.4;
 
-    this.scene.add(new THREE.HemisphereLight("#eef3ff", "#b3a690", 0.5));
+    this.scene.add(new THREE.HemisphereLight("#eef3ff", "#e6dfd3", 0.6));
     const s = maison.soleil;
     if (s) {
       const soleil = new THREE.DirectionalLight("#fff4e0", s.intensite);
@@ -94,7 +110,7 @@ export class MoteurMaison {
       );
       soleil.target.position.set(centre.x, 0, centre.y);
       soleil.castShadow = true;
-      soleil.shadow.mapSize.set(2048, 2048);
+      soleil.shadow.mapSize.set(this.mobile ? 1024 : 2048, this.mobile ? 1024 : 2048);
       soleil.shadow.bias = -0.0004;
       soleil.shadow.normalBias = 0.02;
       const cam = soleil.shadow.camera;
@@ -111,10 +127,16 @@ export class MoteurMaison {
     this.altitudes = altitudes;
     const nDepart = maison.niveaux?.find((n) => n.id === maison.depart.niveau);
     this.y = this.yVu = nDepart?.altitude ?? 0;
-    pret.then(() => opts.onPret?.()).catch((e) => console.error("[maison]", e));
+    pret
+      .then(() => {
+        this.renderer.shadowMap.needsUpdate = true;
+        this.redessiner = true;
+        opts.onPret?.();
+      })
+      .catch((e) => console.error("[maison]", e));
 
     this.pos.set(...maison.depart.position);
-    this.cap = THREE.MathUtils.degToRad(maison.depart.cap);
+    this.cap = this.capVise = THREE.MathUtils.degToRad(maison.depart.cap);
     this.placerCamera();
 
     this.redimensionner();
@@ -151,21 +173,21 @@ export class MoteurMaison {
     };
     const onLock = () => this.opts.onVerrou?.(document.pointerLockElement === c);
 
-    // Tactile : glisser pour regarder, deux doigts (ou appui long) pour avancer.
-    let dernier: { x: number; y: number } | null = null;
-    const onTouchStart = (e: TouchEvent) => {
-      dernier = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-      this.avanceTactile = e.touches.length >= 2 ? 1 : 0;
+    // Tactile : un doigt qui glisse sur la scène fait tourner le regard
+    // (le déplacement passe par le joystick de l'interface).
+    let doigt: { id: number; x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" || doigt) return;
+      doigt = { id: e.pointerId, x: e.clientX, y: e.clientY };
     };
-    const onTouchMove = (e: TouchEvent) => {
-      e.preventDefault();
-      const t = e.touches[0];
-      if (dernier) this.tourner((t.clientX - dernier.x) * 1.6, (t.clientY - dernier.y) * 1.6);
-      dernier = { x: t.clientX, y: t.clientY };
+    const onMove = (e: PointerEvent) => {
+      if (!doigt || e.pointerId !== doigt.id) return;
+      this.tourner((e.clientX - doigt.x) * 1.4, (e.clientY - doigt.y) * 1.4);
+      doigt.x = e.clientX;
+      doigt.y = e.clientY;
     };
-    const onTouchEnd = (e: TouchEvent) => {
-      if (e.touches.length === 0) dernier = null;
-      this.avanceTactile = e.touches.length >= 2 ? 1 : 0;
+    const onUp = (e: PointerEvent) => {
+      if (doigt && e.pointerId === doigt.id) doigt = null;
     };
 
     window.addEventListener("keydown", onKey);
@@ -173,51 +195,73 @@ export class MoteurMaison {
     document.addEventListener("mousemove", onMouse);
     document.addEventListener("pointerlockchange", onLock);
     c.addEventListener("click", onClick);
-    c.addEventListener("touchstart", onTouchStart, { passive: true });
-    c.addEventListener("touchmove", onTouchMove, { passive: false });
-    c.addEventListener("touchend", onTouchEnd);
+    c.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
     this.nettoyages.push(() => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
       document.removeEventListener("mousemove", onMouse);
       document.removeEventListener("pointerlockchange", onLock);
       c.removeEventListener("click", onClick);
-      c.removeEventListener("touchstart", onTouchStart);
-      c.removeEventListener("touchmove", onTouchMove);
-      c.removeEventListener("touchend", onTouchEnd);
+      c.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     });
   }
 
   /** Avance tactile pilotée par un bouton de l'interface (-1, 0 ou 1). */
   setAvance(v: number) {
-    this.avanceTactile = v;
+    this.joy = { av: v, lat: 0 };
+  }
+
+  /** Joystick tactile : avance (+ vers l'avant) et pas latéral (+ à droite), -1..1. */
+  setJoystick(av: number, lat: number) {
+    this.joy = { av, lat };
   }
 
   private tourner(dx: number, dy: number) {
-    this.cap -= dx * SENSIBILITE;
-    this.tangage = THREE.MathUtils.clamp(this.tangage - dy * SENSIBILITE, -1.3, 1.3);
+    this.capVise -= dx * SENSIBILITE;
+    this.tangageVise = THREE.MathUtils.clamp(this.tangageVise - dy * SENSIBILITE, -1.3, 1.3);
   }
 
   private deplacer(dt: number) {
     const t = this.touches;
-    let av = this.avanceTactile;
-    let lat = 0;
+    let av = this.joy.av;
+    let lat = this.joy.lat;
     if (t.has("z") || t.has("w") || t.has("arrowup")) av += 1;
     if (t.has("s") || t.has("arrowdown")) av -= 1;
     if (t.has("q") || t.has("a")) lat -= 1;
     if (t.has("d")) lat += 1;
-    if (t.has("arrowleft")) this.cap += 1.8 * dt;
-    if (t.has("arrowright")) this.cap -= 1.8 * dt;
-    if (!av && !lat) return;
+    if (t.has("arrowleft")) this.capVise += 1.8 * dt;
+    if (t.has("arrowright")) this.capVise -= 1.8 * dt;
+
+    // Regard : la caméra rejoint la direction visée sans à-coups.
+    const kRegard = 1 - Math.exp(-dt * 22);
+    this.cap += (this.capVise - this.cap) * kRegard;
+    this.tangage += (this.tangageVise - this.tangage) * kRegard;
+
+    // Vitesse visée, puis accélération / freinage doux.
     const n = Math.hypot(av, lat);
-    const v = (VITESSE * (t.has("shift") ? 1.8 : 1) * dt) / n;
+    const k = n > 1 ? 1 / n : 1;
+    const vmax = VITESSE * (t.has("shift") ? 1.8 : 1);
     const fx = -Math.sin(this.cap);
     const fz = -Math.cos(this.cap);
+    const cibleX = (fx * av - fz * lat) * k * vmax;
+    const cibleZ = (fz * av + fx * lat) * k * vmax;
+    const kVit = 1 - Math.exp(-dt * (n > 0 ? 8 : 10));
+    this.vit.x += (cibleX - this.vit.x) * kVit;
+    this.vit.y += (cibleZ - this.vit.y) * kVit;
+    const d = this.vit.length() * dt;
+    if (d < 1e-5) return;
     // Sous-pas pour ne pas traverser un mur fin en cas d'image lente.
-    const pas = Math.ceil((v * n) / 0.05);
+    const pas = Math.ceil(d / 0.05);
+    const avant = this.pos.clone();
     for (let i = 0; i < pas; i++) {
-      this.pos.x += ((fx * av - fz * lat) * v) / pas;
-      this.pos.y += ((fz * av + fx * lat) * v) / pas;
+      this.pos.x += (this.vit.x * dt) / pas;
+      this.pos.y += (this.vit.y * dt) / pas;
       this.majHauteur();
       // Seuls les obstacles à hauteur du corps comptent (étages, dessous d'escalier).
       const bas = this.y + 0.3;
@@ -227,6 +271,8 @@ export class MoteurMaison {
         repousser(this.pos, o, RAYON_VISITEUR);
       }
     }
+    // Contre un mur, la vitesse suit le glissement réel (pas de rebond).
+    if (dt > 0) this.vit.set((this.pos.x - avant.x) / dt, (this.pos.y - avant.y) / dt);
   }
 
   /** Suit les marches d'un escalier, sinon se cale sur le sol du niveau le plus proche. */
@@ -262,12 +308,28 @@ export class MoteurMaison {
     const h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    // En portrait (téléphone), on garde un champ horizontal d'environ 80°
+    // au lieu d'un champ vertical fixe qui donnerait une vue en tunnel.
+    if (!this.opts.vue) {
+      const hfov = THREE.MathUtils.degToRad(80);
+      const vfov = 2 * Math.atan(Math.tan(hfov / 2) / this.camera.aspect);
+      this.camera.fov = Math.min(95, Math.max(62, THREE.MathUtils.radToDeg(vfov)));
+    }
     this.camera.updateProjectionMatrix();
+    this.redessiner = true;
   }
 
   private boucle = () => {
     this.raf = requestAnimationFrame(this.boucle);
-    this.deplacer(Math.min(this.horloge.getDelta(), 0.1));
+    const now = performance.now();
+    const dt = this.dernierInstant ? Math.min((now - this.dernierInstant) / 1000, 0.1) : 0;
+    this.dernierInstant = now;
+    this.deplacer(dt);
+    // Rien n'a bougé : on garde l'image (économise batterie et chauffe sur mobile).
+    const etat = `${this.pos.x.toFixed(4)},${this.pos.y.toFixed(4)},${this.yVu.toFixed(4)},${this.cap.toFixed(5)},${this.tangage.toFixed(5)}`;
+    if (etat === this.dernierEtat && !this.renderer.shadowMap.needsUpdate && !this.redessiner) return;
+    this.dernierEtat = etat;
+    this.redessiner = false;
     this.placerCamera();
     this.renderer.render(this.scene, this.camera);
   };
@@ -281,8 +343,9 @@ export class MoteurMaison {
   /** Place le visiteur (débogage, tests automatisés). */
   placer(x: number, z: number, capDeg: number, y = 0) {
     this.pos.set(x, z);
-    this.cap = THREE.MathUtils.degToRad(capDeg);
+    this.cap = this.capVise = THREE.MathUtils.degToRad(capDeg);
     this.y = this.yVu = y;
+    this.redessiner = true;
   }
 
   /** Position courante sur le plan, pour l'affichage et le débogage. */
