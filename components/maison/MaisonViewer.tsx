@@ -9,7 +9,7 @@ import type { Maison, PointDeVue } from "@/lib/maison/types";
 declare global {
   interface Window {
     /** Utilisé par scripts/maison-capture.mjs. */
-    __maison?: { pret: boolean; rendre: () => void; etat: () => { x: number; z: number; cap: number }; vues: Array<PointDeVue & { piece: string }> };
+    __maison?: { pret: boolean; rendre: () => void; etat: () => { x: number; z: number; y: number; cap: number }; vues: Array<PointDeVue & { piece: string }> };
   }
 }
 

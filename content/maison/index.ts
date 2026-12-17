@@ -1,6 +1,7 @@
 import type { Maison } from "@/lib/maison/types";
 import { appartement } from "./appartement";
 import { essai } from "./essai";
+import { haguenau } from "./haguenau";
 
 /**
  * Modèles disponibles, ouverts par /maison?m=<id>.
@@ -10,4 +11,5 @@ import { essai } from "./essai";
 export const maisons: Record<string, Maison> = {
   appartement,
   essai,
+  haguenau,
 };

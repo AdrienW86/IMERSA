@@ -383,6 +383,11 @@ export function construireMaison(m: Maison): MaisonConstruite {
         obj.castShadow = obj.receiveShadow = true;
       }
       if (partie.decalage) obj.position.set(...partie.decalage);
+      if (partie.rotation) {
+        const [rx, ry, rz] = partie.rotation.map((d) => THREE.MathUtils.degToRad(d));
+        obj.rotation.set(rx, ry, rz);
+      }
+      if (partie.etirement) obj.scale.set(...partie.etirement);
       g.add(obj);
     }
     if (meuble.bloquant === false) return;

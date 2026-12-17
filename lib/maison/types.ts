@@ -74,7 +74,16 @@ export interface Meuble {
   position: Vec2;
   /** Rotation autour de la verticale, en degrés. */
   rotation?: number;
-  parties: Array<Forme & { materiau: string; decalage?: [number, number, number] }>;
+  parties: Array<
+    Forme & {
+      materiau: string;
+      decalage?: [number, number, number];
+      /** Rotation propre de la partie, en degrés autour de x, y, z. */
+      rotation?: [number, number, number];
+      /** Étirement de la partie (ex. table ovale à partir d'un cylindre). */
+      etirement?: [number, number, number];
+    }
+  >;
   /** Volume bloquant au sol (sinon calculé à partir des parties). */
   bloquant?: boolean;
   estime?: boolean;

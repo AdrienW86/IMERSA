@@ -21,7 +21,7 @@ def sauver(arr, nom):
 
 # Carrelage gris 60 x 60, joints clairs fins : texture de 1,2 m (2 x 2 carreaux).
 N = 1024
-base = np.array([132, 127, 122], np.float32)
+base = np.array([112, 108, 104], np.float32)
 img = np.ones((N, N, 3), np.float32) * base
 for ty in range(2):
     for tx in range(2):
