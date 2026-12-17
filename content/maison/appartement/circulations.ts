@@ -40,7 +40,7 @@ const E = 0.04; // demi-épaisseur d'une cloison
 
 /** Matériaux propres à la section (préfixés pour éviter les collisions). */
 export const materiaux: Record<string, Materiau> = {
-  "circ-gris-entree": { couleur: "#808388", rugosite: 0.95 },
+  "circ-gris-entree": { couleur: "#979a9f", rugosite: 0.95 },
   "circ-placard": { couleur: "#f6ecd2", rugosite: 0.45, emission: "#3a3320" },
   "circ-chrome": { couleur: "#d9dbdd", rugosite: 0.25, metal: 0.25 },
   "circ-plinthe-gris": { couleur: "#b4b7ba", rugosite: 0.35 },
@@ -50,8 +50,17 @@ export const materiaux: Record<string, Materiau> = {
   "circ-chambranle": { couleur: "#e6dcc3", rugosite: 0.5 },
   "circ-plinthe": { couleur: "#d9d6cf", rugosite: 0.35 },
   "circ-porte-gris-bleu": { couleur: "#4a5a7a", rugosite: 0.45 },
-  "circ-rose-cellier": { couleur: "#f0dcd4", rugosite: 0.92, emission: "#40332e" },
+  "circ-rose-cellier": { couleur: "#e6cfc3", rugosite: 0.92, emission: "#352923" },
   "circ-console": { couleur: "#1e1e1e", rugosite: 0.5, metal: 0.3 },
+  "circ-laiton": { couleur: "#c9b386", rugosite: 0.35, metal: 0.45 },
+  "circ-module": { couleur: "#b9bbbd", rugosite: 0.5 },
+  "circ-bandeau": { couleur: "#d6b98c", rugosite: 0.5 },
+  "circ-etiquette-jaune": { couleur: "#e8c632", rugosite: 0.5 },
+  "circ-rouge": { couleur: "#d23a2a", rugosite: 0.5 },
+  "circ-gris-fonce": { couleur: "#6c6f73", rugosite: 0.5 },
+  /** Teinte proposée pour la face hall du mur ouest (dans l'ombre sur la
+   * photo du dégagement) : voir « Demandes murs ». */
+  "circ-blanc-ombre": { couleur: "#c6c1b8", rugosite: 0.92 },
 };
 
 type Partie = Meuble["parties"][number];
@@ -142,7 +151,7 @@ const placard: Meuble = {
 
 /** Porte palière fermée (noire), au nu de la face hall du mur ; rosace ronde
  * chromée et béquille argent côté nord. */
-const PALIER = { debut: 7.46, fin: 8.29 };
+const PALIER = { debut: 7.2, fin: 8.13 };
 const portePalier: Meuble = {
   id: "porte-palier",
   nom: "Porte palière",
@@ -151,22 +160,42 @@ const portePalier: Meuble = {
   bloquant: true,
   estime: true,
   parties: [
-    boite([0.83, 2.04, 0.05], [0, 1.02, 0], "porte-noire"),
+    boite([0.93, 2.04, 0.05], [0, 1.02, 0], "porte-noire"),
     // locale +x = nord ; locale -z = face côté hall.
-    { forme: "sphere", rayon: 0.035, materiau: "circ-chrome", decalage: [0.33, 1.02, -0.025] },
-    boite([0.13, 0.024, 0.024], [0.27, 1.02, -0.075], "circ-chrome"),
-    boite([0.02, 0.024, 0.05], [0.33, 1.02, -0.055], "circ-chrome"),
-    { forme: "sphere", rayon: 0.022, materiau: "circ-chrome", decalage: [0.33, 0.86, -0.025] },
+    { forme: "sphere", rayon: 0.035, materiau: "circ-chrome", decalage: [0.38, 1.02, -0.025] },
+    boite([0.13, 0.024, 0.024], [0.32, 1.02, -0.075], "circ-chrome"),
+    boite([0.02, 0.024, 0.05], [0.38, 1.02, -0.055], "circ-chrome"),
+    { forme: "sphere", rayon: 0.022, materiau: "circ-chrome", decalage: [0.38, 0.86, -0.025] },
   ],
 };
 
+/** Poste d'interphone (base + combiné vertical + cordon spiralé), entre
+ * 1,0 et 1,3 m ; interrupteur près du chambranle ; deux prises basses. */
 const interphone: Meuble = {
   id: "interphone",
-  nom: "Interphone",
-  position: [FACE_EST - 0.04, 7.15],
+  nom: "Interphone, interrupteur et prises",
+  position: [FACE_EST, 7.0],
   bloquant: false,
   estime: true,
-  parties: [boite([0.07, 0.24, 0.1], [0, 1.45, 0], "laque-blanc")],
+  parties: [
+    // Base murale (locale -x = côté hall).
+    boite([0.03, 0.26, 0.09], [-0.015, 1.17, 0], "laque-blanc"),
+    // Crochet en haut et combiné posé devant.
+    boite([0.03, 0.04, 0.04], [-0.04, 1.3, 0], "laque-blanc"),
+    boite([0.035, 0.22, 0.055], [-0.05, 1.12, 0], "laque-blanc"),
+    boite([0.045, 0.05, 0.06], [-0.055, 1.24, 0], "laque-blanc"),
+    boite([0.045, 0.05, 0.06], [-0.055, 1.02, 0], "laque-blanc"),
+    // Cordon spiralé sous le combiné.
+    { forme: "cylindre", rayon: 0.012, hauteur: 0.12, materiau: "laque-blanc", decalage: [-0.05, 0.93, 0] },
+    // Interrupteur (près du chambranle de la porte palière).
+    boite([0.012, 0.08, 0.08], [-0.006, 1.14, 0.085], "laque-blanc"),
+    boite([0.01, 0.035, 0.035], [-0.015, 1.14, 0.085], "circ-plinthe-gris"),
+    // Deux prises basses.
+    boite([0.015, 0.075, 0.075], [-0.008, 0.2, 0.0], "laque-blanc"),
+    boite([0.015, 0.075, 0.075], [-0.008, 0.2, 0.1], "laque-blanc"),
+    boite([0.004, 0.03, 0.03], [-0.017, 0.2, 0.0], "circ-plinthe-gris"),
+    boite([0.004, 0.03, 0.03], [-0.017, 0.2, 0.1], "circ-plinthe-gris"),
+  ],
 };
 
 /** Porte gris-bleu de la salle d'eau (mur ouest du hall), fermée, poignée au sud. */
@@ -181,10 +210,12 @@ const porteSalleEau: Meuble = {
   parties: [
     boite([0.83, 2.04, 0.04], [0, 1.02, 0], "circ-porte-gris-bleu"),
     // locale +x = nord, locale +z = est (côté hall) : poignée au sud.
-    // Plaque longue argent ≈ 25 cm et béquille argent.
-    boite([0.045, 0.25, 0.012], [-0.34, 1.0, 0.026], "circ-chrome"),
-    boite([0.02, 0.024, 0.05], [-0.34, 1.05, 0.05], "circ-chrome"),
-    boite([0.12, 0.024, 0.024], [-0.29, 1.05, 0.074], "circ-chrome"),
+    // Plaque longue beige/laiton ≈ 24 cm (béquille en haut, entrée de clé
+    // en bas) et béquille laiton tournée vers les charnières.
+    boite([0.045, 0.24, 0.01], [-0.34, 0.98, 0.025], "circ-laiton"),
+    boite([0.012, 0.03, 0.004], [-0.34, 0.91, 0.031], "circ-console"),
+    boite([0.018, 0.018, 0.045], [-0.34, 1.06, 0.048], "circ-laiton"),
+    boite([0.11, 0.018, 0.018], [-0.29, 1.06, 0.068], "circ-laiton"),
   ],
 };
 
@@ -201,14 +232,15 @@ const porteCellier: Meuble = {
   parties: [
     boite([0.83, 2.04, 0.02], [0, 1.02, -0.01], "laque-blanc"),
     boite([0.83, 2.04, 0.02], [0, 1.02, 0.01], "circ-porte-gris-bleu"),
-    boite([0.045, 0.25, 0.012], [-0.34, 1.0, -0.026], "circ-chrome"),
-    boite([0.12, 0.024, 0.024], [-0.29, 1.05, -0.07], "circ-chrome"),
+    boite([0.045, 0.25, 0.012], [-0.34, 0.88, -0.026], "circ-chrome"),
+    boite([0.12, 0.024, 0.024], [-0.29, 0.93, -0.07], "circ-chrome"),
   ],
 };
 
 const FACE_CELLIER_O = 1.675; // face cellier du mur de façade ouest
-/** Coffret électrique beige-blanc ≈ 30 × 57 cm (bas à 1,35 m), goulotte
- * blanche descendant vers une prise à ≈ 0,8 m. */
+/** Coffret électrique beige-blanc ≈ 22 × 44 cm : en haut étiquette jaune et
+ * voyant rouge, rangée de modules, bandeau beige ; en bas, disjoncteur
+ * gris. Goulotte blanche descendant vers une prise à ≈ 0,85 m. */
 const tableau: Meuble = {
   id: "tableau-electrique",
   nom: "Tableau électrique et goulotte",
@@ -216,11 +248,24 @@ const tableau: Meuble = {
   bloquant: false,
   estime: true,
   parties: [
-    boite([0.09, 0.57, 0.29], [0.045, 1.635, 0], "circ-coffret"),
-    boite([0.092, 0.012, 0.27], [0.045, 1.72, 0], "circ-plinthe-gris"),
-    boite([0.092, 0.06, 0.24], [0.045, 1.82, 0], "laque-blanc"),
-    boite([0.02, 0.5, 0.025], [0.01, 1.1, -0.115], "laque-blanc"),
-    boite([0.03, 0.07, 0.07], [0.015, 0.8, -0.115], "laque-blanc"),
+    boite([0.09, 0.44, 0.22], [0.045, 1.635, 0], "circ-coffret"),
+    // Bande haute : voyant rouge (sud) et étiquette jaune (nord).
+    { forme: "sphere", rayon: 0.012, materiau: "circ-rouge", decalage: [0.092, 1.825, 0.07] },
+    boite([0.004, 0.022, 0.07], [0.092, 1.825, -0.05], "circ-etiquette-jaune"),
+    // Rangée de modules (gris clair, manettes sombres).
+    boite([0.006, 0.065, 0.2], [0.093, 1.77, 0], "circ-module"),
+    ...[-0.08, -0.05, -0.02, 0.01, 0.04, 0.07].map((dz) =>
+      boite([0.012, 0.02, 0.012], [0.098, 1.775, dz], "circ-gris-fonce"),
+    ),
+    // Bandeau beige sous les modules.
+    boite([0.005, 0.04, 0.2], [0.093, 1.715, 0], "circ-bandeau"),
+    // Compartiment bas : disjoncteur de branchement gris.
+    boite([0.004, 0.008, 0.2], [0.092, 1.685, 0], "circ-plinthe-gris"),
+    boite([0.02, 0.1, 0.07], [0.1, 1.6, 0.005], "circ-module"),
+    boite([0.012, 0.03, 0.03], [0.113, 1.61, 0.005], "circ-gris-fonce"),
+    // Goulotte et prise.
+    boite([0.02, 0.48, 0.025], [0.01, 1.175, -0.09], "laque-blanc"),
+    boite([0.03, 0.07, 0.07], [0.015, 0.85, -0.09], "laque-blanc"),
   ],
 };
 
@@ -339,7 +384,7 @@ export const pieces: Piece[] = [
         "circ-plinthe-gris",
       ),
     ],
-    lumieres: [{ type: "plafonnier", position: [2.35, 2.45, 9.25], intensite: 1.2 }],
+    lumieres: [{ type: "plafonnier", position: [2.35, 2.45, 9.25], intensite: 0.6 }],
     vues: [
       {
         // Photo verticale : depuis le seuil (dégagement), vers le fond ouest ;

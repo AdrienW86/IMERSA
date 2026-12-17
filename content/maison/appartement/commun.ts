@@ -173,7 +173,7 @@ export function translater(pieces: Piece[], dx: number, dz: number): Piece[] {
  * Plan d'ensemble (tour 1), réconcilié à partir des recalages photo des
  * sections jour et circulations. Tout est estimé.
  * - Séjour 5,6 × 7,75 m (x 0 → 5,6, z 0 → 7,75), alcôve cuisine à l'ouest
- *   (x −0,825 → 2,72, z 5,1 → 8,45).
+ *   (x −0,825 → 2,72, z 4,75 → 8,45).
  * - Chambre brune à l'est du séjour (x 5,6 → 9,6, z 0 → 5,6), porte depuis le séjour.
  * - Hall au sud du séjour (x 2,72 → 5,6, z 7,75 → 11,95), porte palière à l'est,
  *   placard sur le fond de la niche (z 11,95).
@@ -194,15 +194,15 @@ export const murs: Mur[] = [
         type: "fenetre",
         depuisA: 1.28,
         largeur: 3.42,
-        hauteur: 1.37,
+        hauteur: 1.5,
         allege: 0.94,
         vantaux: 6,
       },
     ],
   ),
-  mur([0, 5.1], [0, 0], EXT, ["exterieur", "jour-blanc"]),
-  mur([0, 5.1], [-0.825, 5.1], INT, ["jour-blanc", "exterieur"]),
-  mur([-0.825, 5.1], [-0.825, 8.45], EXT, ["jour-blanc", "exterieur"]),
+  mur([0, 4.75], [0, 0], EXT, ["exterieur", "jour-blanc"]),
+  mur([0, 4.75], [-0.825, 4.75], INT, ["jour-blanc", "exterieur"]),
+  mur([-0.825, 4.75], [-0.825, 8.45], EXT, ["jour-blanc", "exterieur"]),
   mur([-0.825, 8.45], [1.42, 8.45], INT, ["jour-blanc", "exterieur"]),
   mur([1.42, 8.45], [2.72, 8.45], INT, ["jour-blanc", "faience-beige"]),
   mur([2.72, 8.45], [2.72, 7.75], INT, ["jour-blanc", "blanc"]),
@@ -240,13 +240,13 @@ export const murs: Mur[] = [
     [5.6, 11.95],
     EXT,
     ["exterieur", "circ-gris-entree"],
-    [porte(2.66)],
+    [porte(2.4, 0.93)],
   ),
   mur(
     [2.72, 8.45],
     [2.72, 11.55],
     INT,
-    ["blanc", "faience-beige"],
+    ["circ-blanc-ombre", "faience-beige"],
     [porte(1.18)],
   ),
   mur([2.72, 11.55], [3.87, 11.55], INT, ["blanc", "blanc"], [porte(0.07)]),

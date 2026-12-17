@@ -1,5 +1,5 @@
 import type { Materiau, Meuble, Piece } from "@/lib/maison/types";
-import { ph, vantail } from "./commun";
+import { murs, ph, vantail } from "./commun";
 
 /**
  * Section « jour » : fichier de l'agent de conception de cette section.
@@ -26,10 +26,9 @@ export const materiaux: Record<string, Materiau> = {
   // teinte légèrement chaude pour compenser la lumière bleutée du ciel).
   "gris-sejour": { couleur: "#646668", rugosite: 0.9 },
   // Gris du mur sud du séjour (autour du passage vers le hall) : face nord,
-  // peu éclairée par le rendu ; plus clair et légèrement émissif pour
-  // retrouver ≈ #787471 de la photo. Utilisé seulement si commun.ts
-  // l'attribue à cette face (demande du tour 3). Non vérifié en rendu.
-  "jour-gris-sud": { couleur: "#7a7876", rugosite: 0.9, emission: "#1c1b1a" },
+  // peu éclairée par le rendu ; plus clair, légèrement émissif et neutre
+  // (photo ≈ #72726f ; rendu du tour 4 trop chaud, #66625f).
+  "jour-gris-sud": { couleur: "#7e8082", rugosite: 0.9, emission: "#1e1f20" },
   // Crépi granité gris-beige moucheté du bar (texture générée, 40 cm).
   "crepi-bar": {
     couleur: "#ffffff",
@@ -67,6 +66,27 @@ const F = 0.125;
 /** Face intérieure du mur du fond de l'alcôve cuisine (en retrait de 0,8 m). */
 const K = -0.7;
 
+/**
+ * Position du retour (cloison z = Z_R, de x = 0 à x = -0,825) lue dans les
+ * murs de commun.ts : la colonne four est collée contre sa face sud et la
+ * cuisine suit, quel que soit le recalage retenu par l'orchestrateur.
+ */
+const retour = murs.find(
+  (m) => m.a[0] === 0 && m.b[0] === -0.825 && m.a[1] === m.b[1],
+);
+const Z_R = retour ? retour.a[1] : 5.1;
+/** Début (côté nord) de la colonne four, contre la face sud du retour. */
+const Z_COL = Z_R + 0.045;
+/** Fin de la colonne (0,62 m de large avec ses joues) = début des meubles bas. */
+const Z_BAS = Z_COL + 0.62;
+/** Fin sud des meubles bas (le long du réfrigérateur). */
+const Z_FIN = 8.41;
+
+/** Baie du mur nord, lue dans commun.ts (meneau central et cadre épaissi). */
+const baie = murs
+  .find((m) => m.a[0] === 0 && m.a[1] === 0 && m.b[0] === 5.6 && m.b[1] === 0)
+  ?.ouvertures?.find((o) => o.type === "fenetre");
+
 /** Radiateur crème ≈ 1,05 × 0,47 m, posé à 0,10 m du sol, contre le mur nord. */
 function radiateurNord(id: string, x: number): Meuble {
   return {
@@ -81,6 +101,29 @@ function radiateurNord(id: string, x: number): Meuble {
         materiau: "radiateur-creme",
         decalage: [0, 0.335, 0],
       },
+    ],
+  };
+}
+
+/**
+ * Baie du mur nord : la photo montre deux blocs de trois vantaux séparés par
+ * un meneau central plus épais (≈ 13 cm) et un dormant blanc plus large que
+ * le cadre standard. Boîtes blanches posées dans le plan du cadre (axe du mur).
+ */
+function meneauBaie(depuisA: number, l: number, allege: number, h: number): Meuble {
+  const e = 0.1;
+  return {
+    id: "baie-meneau",
+    nom: "Meneau central et dormant de la baie",
+    position: [depuisA + l / 2, 0],
+    bloquant: false,
+    estime: true,
+    parties: [
+      { forme: "boite", taille: [0.13, h, 0.1], materiau: "laque-blanc", decalage: [0, allege + h / 2, 0] },
+      { forme: "boite", taille: [e, h, 0.1], materiau: "laque-blanc", decalage: [-l / 2 + e / 2, allege + h / 2, 0] },
+      { forme: "boite", taille: [e, h, 0.1], materiau: "laque-blanc", decalage: [l / 2 - e / 2, allege + h / 2, 0] },
+      { forme: "boite", taille: [l, e, 0.1], materiau: "laque-blanc", decalage: [0, allege + h - e / 2, 0] },
+      { forme: "boite", taille: [l, e, 0.1], materiau: "laque-blanc", decalage: [0, allege + e / 2, 0] },
     ],
   };
 }
@@ -106,8 +149,8 @@ export const pieces: Piece[] = [
       [2.72, 7.75],
       [2.72, 8.45],
       [-0.825, 8.45],
-      [-0.825, 5.1],
-      [0, 5.1],
+      [-0.825, Z_R],
+      [0, Z_R],
     ],
     sol: "carrelage",
     plafond: "jour-plafond",
@@ -115,58 +158,78 @@ export const pieces: Piece[] = [
       // --- Cuisine le long du mur ouest (du nord au sud : colonne four,
       // plaque, évier, réfrigérateur dans l'angle sud-ouest de l'alcôve).
       {
-        // Colonne blanche (caisson et joues blancs) : porte basse noire
-        // laquée, four encastré à façade blanche et vitre noire, bandeau noir.
+        // Colonne blanche (caisson et joues blancs, 0,62 × 0,66 m, plus
+        // profonde que les meubles bas comme sur la photo de la cuisine),
+        // collée contre le retour : porte basse noire laquée, four encastré
+        // à façade blanche et vitre noire, bandeau noir au-dessus.
         id: "four-colonne",
         nom: "Colonne four blanche",
-        position: [K + 0.3, 5.42],
+        position: [(K - 0.04) / 2, (Z_COL + Z_BAS) / 2],
         estime: true,
         parties: [
           {
             forme: "boite",
-            taille: [0.6, 1.4, 0.6],
+            taille: [0.66, 1.45, 0.62],
             materiau: "laque-blanc",
-            decalage: [0, 0.8, 0],
+            decalage: [0, 0.825, 0],
           },
           // Pieds (socle en retrait).
           {
             forme: "boite",
-            taille: [0.5, 0.1, 0.5],
+            taille: [0.56, 0.1, 0.52],
             materiau: "verre-noir",
             decalage: [-0.02, 0.05, 0],
           },
-          // Porte basse noire laquée.
+          // Porte basse noire laquée (entre les joues blanches).
           {
             forme: "boite",
-            taille: [0.012, 0.62, 0.54],
+            taille: [0.012, 0.6, 0.54],
             materiau: "noir-brillant",
-            decalage: [0.305, 0.42, 0],
+            decalage: [0.335, 0.42, 0],
           },
-          // Four encastré : façade blanche, bandeau de commandes, vitre noire.
+          // Four encastré : façade blanche, vitre noire, afficheur.
           {
             forme: "boite",
-            taille: [0.012, 0.58, 0.56],
+            taille: [0.014, 0.56, 0.56],
             materiau: "laque-blanc",
-            decalage: [0.306, 1.03, 0],
+            decalage: [0.336, 1.02, 0],
           },
           {
             forme: "boite",
-            taille: [0.016, 0.3, 0.38],
+            taille: [0.018, 0.3, 0.4],
             materiau: "verre-noir",
-            decalage: [0.31, 0.97, 0],
+            decalage: [0.34, 0.97, 0],
           },
           {
             forme: "boite",
-            taille: [0.014, 0.03, 0.1],
+            taille: [0.016, 0.03, 0.1],
             materiau: "verre-noir",
-            decalage: [0.31, 1.26, -0.02],
+            decalage: [0.34, 1.25, -0.02],
           },
           // Bandeau noir brillant en haut de façade.
           {
             forme: "boite",
-            taille: [0.014, 0.16, 0.58],
+            taille: [0.014, 0.14, 0.58],
             materiau: "noir-brillant",
-            decalage: [0.307, 1.41, 0],
+            decalage: [0.337, 1.42, 0],
+          },
+        ],
+      },
+      {
+        // Fine bande grise à l'angle du retour, au-dessus de la colonne,
+        // jusqu'au plafond (photo séjour-cuisine, x ≈ 0,65) : tranche grise du
+        // retour vue de biais, posée en plaque sur la face du mur ouest.
+        id: "angle-retour-gris",
+        nom: "Bande grise à l'angle du retour",
+        position: [F + 0.004, Z_R - 0.06],
+        bloquant: false,
+        estime: true,
+        parties: [
+          {
+            forme: "boite",
+            taille: [0.008, 0.95, 0.16],
+            materiau: "gris-sejour",
+            decalage: [0, 2.025, 0],
           },
         ],
       },
@@ -181,15 +244,15 @@ export const pieces: Piece[] = [
         parties: [
           {
             forme: "boite",
-            taille: [3.225, 0.002, 3.31],
+            taille: [3.225, 0.002, Z_FIN - Z_R],
             materiau: "jour-carrelage-45",
-            decalage: [0.9125, 0.001, 6.755],
+            decalage: [0.9125, 0.001, (Z_R + Z_FIN) / 2],
           },
           {
             forme: "boite",
-            taille: [2.4, 0.002, 0.68],
+            taille: [2.4, 0.002, Z_R - 4.42],
             materiau: "jour-carrelage-45",
-            decalage: [1.325, 0.001, 4.76],
+            decalage: [1.325, 0.001, (4.42 + Z_R) / 2],
           },
         ],
       },
@@ -225,25 +288,25 @@ export const pieces: Piece[] = [
       {
         id: "cuisine-bas",
         nom: "Meubles bas noirs laqués + plan de travail",
-        position: [K + 0.29, 7.065],
+        position: [K + 0.29, (Z_BAS + Z_FIN) / 2],
         estime: true,
         parties: [
           {
             forme: "boite",
-            taille: [0.58, 0.76, 2.69],
+            taille: [0.58, 0.76, Z_FIN - Z_BAS],
             materiau: "noir-brillant",
             decalage: [0, 0.5, 0],
           },
           // Socle en retrait (pieds).
           {
             forme: "boite",
-            taille: [0.5, 0.12, 2.69],
+            taille: [0.5, 0.12, Z_FIN - Z_BAS],
             materiau: "verre-noir",
             decalage: [-0.04, 0.06, 0],
           },
           {
             forme: "boite",
-            taille: [0.62, 0.035, 2.69],
+            taille: [0.62, 0.035, Z_FIN - Z_BAS],
             materiau: "plan-sombre",
             decalage: [0.02, 0.9, 0],
           },
@@ -252,27 +315,27 @@ export const pieces: Piece[] = [
             forme: "boite",
             taille: [0.45, 0.02, 0.8],
             materiau: "inox",
-            decalage: [0.02, 0.925, 0.15],
+            decalage: [0.02, 0.925, 1.495 - (Z_FIN - Z_BAS) / 2],
           },
           // Plaque de cuisson vitrocéramique (côté colonne).
           {
             forme: "boite",
             taille: [0.5, 0.012, 0.58],
             materiau: "verre-noir",
-            decalage: [0.02, 0.922, -0.77],
+            decalage: [0.02, 0.922, 0.575 - (Z_FIN - Z_BAS) / 2],
           },
         ],
       },
       {
         id: "credence",
         nom: "Crédence blanche à petits carreaux noirs",
-        position: [K + 0.3, 7.065],
+        position: [K + 0.3, (Z_BAS + Z_FIN) / 2],
         bloquant: false,
         estime: true,
         parties: [
           {
             forme: "boite",
-            taille: [0.01, 0.62, 2.69],
+            taille: [0.01, 0.62, Z_FIN - Z_BAS],
             materiau: "credence",
             decalage: [-0.295, 1.23, 0],
           },
@@ -287,7 +350,7 @@ export const pieces: Piece[] = [
       {
         id: "hotte",
         nom: "Hotte noire",
-        position: [K + 0.25, 6.3],
+        position: [K + 0.25, Z_BAS + 0.58],
         bloquant: false,
         estime: true,
         parties: [
@@ -302,7 +365,7 @@ export const pieces: Piece[] = [
       {
         id: "etageres",
         nom: "Deux étagères noires",
-        position: [K + 0.11, 7.4],
+        position: [K + 0.11, Z_BAS + 1.68],
         bloquant: false,
         estime: true,
         parties: [
@@ -375,6 +438,7 @@ export const pieces: Piece[] = [
           },
         ],
       },
+      ...(baie ? [meneauBaie(baie.depuisA, baie.largeur, baie.allege ?? 0, baie.hauteur)] : []),
       radiateurNord("radiateur-1", 1.93),
       radiateurNord("radiateur-2", 3.98),
       // Vantail noir de la porte est (charnière côté sud), ouvert vers la chambre.
@@ -383,7 +447,10 @@ export const pieces: Piece[] = [
     lumieres: [
       // Éclairage d'appoint doux (sans ombre) pour éclaircir murs et plafond.
       { type: "lampe", position: [2.8, 1.9, 1.8], intensite: 1.2, portee: 5 },
-      { type: "lampe", position: [3.6, 1.9, 5.2], intensite: 1.2, portee: 5 },
+      // Écartée du bar (à 0,4 m de sa face est au tour 4 : face trop claire).
+      { type: "lampe", position: [4.6, 1.9, 5.6], intensite: 1.2, portee: 5 },
+      // Éclaire le bout nord du bar, au soleil sur les photos.
+      { type: "lampe", position: [2.85, 1.2, 3.4], intensite: 1.3, portee: 2.2 },
       { type: "lampe", position: [0.9, 1.9, 6.8], intensite: 0.8, portee: 4 },
       {
         type: "spot",
@@ -417,15 +484,19 @@ export const pieces: Piece[] = [
       {
         id: "sejour-cuisine",
         photo: ph("sejour-cuisine"),
-        position: [5.24, 1.07, 1.76],
-        cible: [2.24, 0.48, 4.33],
+        // Recalé au tour 5 (moindres carrés sur le bar, l'angle du retour,
+        // le réfrigérateur) : caméra plus à l'est, presque contre la cloison.
+        position: [5.42, 1.15, 1.75],
+        cible: [2.27, 0.45, 4.36],
         fov: 50,
       },
       {
         id: "sejour-porte-chambre",
         photo: ph("sejour-porte-chambre"),
-        position: [1.02, 1.56, 1.25],
-        cible: [4.07, 0.58, 3.65],
+        // Tour 5 : caméra abaissée (1,56 → 1,32 m) par moindres carrés sur
+        // la porte est et le bout du bar (dessus du bar trop bas au tour 4).
+        position: [1.05, 1.32, 1.47],
+        cible: [4.02, 0.53, 3.66],
         fov: 50,
       },
       {
