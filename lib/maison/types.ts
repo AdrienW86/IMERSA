@@ -37,6 +37,10 @@ export interface Ouverture {
   hauteur: number;
   /** Hauteur d'allège (0 pour une porte). */
   allege?: number;
+  /** Fenêtres : nombre de vantaux (montants dessinés), sinon déduit de la largeur. */
+  vantaux?: number;
+  /** Matériau du cadre de fenêtre (blanc par défaut). */
+  cadre?: string;
   estime?: boolean;
 }
 

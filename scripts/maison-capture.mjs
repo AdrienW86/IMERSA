@@ -32,6 +32,8 @@ async function capturer(query, largeur, hauteur, fichier) {
   page.on("console", (m) => m.type() === "error" && console.error("  [page]", m.text()));
   await page.goto(`${base}/maison?m=${modele}&capture${query}`);
   await page.waitForFunction(() => window.__maison?.pret, null, { timeout: 120_000 });
+  // Badge de développement Next.js : hors de la comparaison.
+  await page.addStyleTag({ content: "nextjs-portal { display: none !important; }" });
   await page.evaluate(() => window.__maison.rendre());
   const vues = await page.evaluate(() => window.__maison.vues);
   await page.locator("canvas").screenshot({ path: fichier });
